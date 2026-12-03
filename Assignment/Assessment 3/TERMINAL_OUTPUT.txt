@@ -1,0 +1,266 @@
+================================================================================
+STEP 1: Initialize Git Repository, .gitignore, README.md, and Base Maven App
+================================================================================
+$ git init -b main
+Initialized empty Git repository in D:/HCLTech/Assignment/Assessment 3/student-record-app/.git/
+
+$ git status
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gitignore
+	README.md
+	pom.xml
+	src/
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+$ git add .gitignore README.md
+$ git commit -m "Initialize repository with README.md and Java/Maven .gitignore"
+[main (root-commit) fc60744] Initialize repository with README.md and Java/Maven .gitignore
+ 2 files changed, 78 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+
+$ mvn clean compile exec:java -q
+=== Student Record Management System ===
+ID       | Name               | Department       | GPA  | Standing
+---------+--------------------+------------------+------+------------------
+S101     | Aarav Sharma       | Computer Science | 9.10 | Distinction
+S102     | Priya Nair         | Electronics      | 8.40 | Good Standing
+S103     | Rohan Verma        | Mechanical       | 6.75 | Good Standing
+S104     | Sneha Iyer         | Computer Science | 9.45 | Distinction
+
+$ git status --ignored -s
+?? pom.xml
+?? src/
+!! target/
+
+$ git add pom.xml src/
+$ git commit -m "Add base Java/Maven Student Record application"
+[main 5f793e8] Add base Java/Maven Student Record application
+ 4 files changed, 137 insertions(+)
+ create mode 100644 pom.xml
+ create mode 100644 src/main/java/com/hcl/studentrecord/Student.java
+ create mode 100644 src/main/java/com/hcl/studentrecord/StudentRecordApp.java
+ create mode 100644 src/main/java/com/hcl/studentrecord/StudentRecordManager.java
+
+================================================================================
+STEP 2: Feature Branch Workflow (feature/department-analytics -> main)
+================================================================================
+$ git checkout -b feature/department-analytics
+Switched to a new branch 'feature/department-analytics'
+
+$ git branch
+* feature/department-analytics
+  main
+
+$ mvn compile exec:java -q
+=== Student Record Management System ===
+ID       | Name               | Department       | GPA  | Standing
+---------+--------------------+------------------+------+------------------
+S101     | Aarav Sharma       | Computer Science | 9.10 | Distinction
+S102     | Priya Nair         | Electronics      | 8.40 | Good Standing
+S103     | Rohan Verma        | Mechanical       | 6.75 | Good Standing
+S104     | Sneha Iyer         | Computer Science | 9.45 | Distinction
+
+Average GPA: 8.43
+Computer Science Students:
+  - Aarav Sharma (9.1)
+  - Sneha Iyer (9.45)
+
+$ git status -s
+ M src/main/java/com/hcl/studentrecord/StudentRecordApp.java
+ M src/main/java/com/hcl/studentrecord/StudentRecordManager.java
+
+$ git add src/
+$ git commit -m "Add department filter and average GPA analytics feature"
+[feature/department-analytics 6628d9e] Add department filter and average GPA analytics feature
+ 2 files changed, 29 insertions(+)
+
+$ git checkout main
+Switched to branch 'main'
+
+$ git merge --no-ff feature/department-analytics -m "Merge branch 'feature/department-analytics' into main"
+Merge made by the 'ort' strategy.
+ .../com/hcl/studentrecord/StudentRecordApp.java    |  6 ++++++
+ .../hcl/studentrecord/StudentRecordManager.java    | 23 ++++++++++++++++++++++
+ 2 files changed, 29 insertions(+)
+
+$ git log --oneline --graph --decorate -n 5
+*   7a5187a (HEAD -> main) Merge branch 'feature/department-analytics' into main
+|\  
+| * 6628d9e (feature/department-analytics) Add department filter and average GPA analytics feature
+|/  
+* 5f793e8 Add base Java/Maven Student Record application
+* fc60744 Initialize repository with README.md and Java/Maven .gitignore
+
+================================================================================
+STEP 3: Deliberate Merge Conflict Across Two Branches & Resolution
+================================================================================
+$ git checkout -b feature/honors-threshold
+Switched to a new branch 'feature/honors-threshold'
+$ git add src/main/java/com/hcl/studentrecord/Student.java
+$ git commit -m "Refine GPA thresholds with Merit tier in academicStanding"
+[feature/honors-threshold 6ba66b3] Refine GPA thresholds with Merit tier in academicStanding
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+$ git checkout main
+$ git checkout -b feature/grading-labels
+Switched to a new branch 'feature/grading-labels'
+$ git add src/main/java/com/hcl/studentrecord/Student.java
+$ git commit -m "Update academic standing labels to descriptive tiers"
+[feature/grading-labels aa73aaf] Update academic standing labels to descriptive tiers
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+$ git checkout main
+$ git merge --no-ff feature/honors-threshold -m "Merge branch 'feature/honors-threshold' into main"
+Merge made by the 'ort' strategy.
+ src/main/java/com/hcl/studentrecord/Student.java | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+$ git merge feature/grading-labels
+Auto-merging src/main/java/com/hcl/studentrecord/Student.java
+CONFLICT (content): Merge conflict in src/main/java/com/hcl/studentrecord/Student.java
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   src/main/java/com/hcl/studentrecord/Student.java
+
+no changes added to commit (use "git add" and/or "git commit -a")
+
+$ git diff
+diff --cc src/main/java/com/hcl/studentrecord/Student.java
+index 386945d,7b728dc..0000000
+--- a/src/main/java/com/hcl/studentrecord/Student.java
++++ b/src/main/java/com/hcl/studentrecord/Student.java
+@@@ -24,10 -24,10 +24,17 @@@ public record Student(String id, Strin
+       * Evaluates academic standing based on GPA.
+       */
+      public String academicStanding() {
+++<<<<<<< HEAD
+ +        if (gpa >= 9.0) return "Distinction";
+ +        if (gpa >= 7.5) return "Merit";
+ +        if (gpa >= 5.0) return "Good Standing";
+ +        return "Academic Probation";
+++=======
++         if (gpa >= 8.5) return "First Class with Distinction";
++         if (gpa >= 7.0) return "First Class";
++         if (gpa >= 5.0) return "Pass";
++         return "Needs Improvement";
+++>>>>>>> feature/grading-labels
+      }
+  
+      public String toDisplayRow() {
+
+# [Resolved conflict in Student.java, verified with Maven, and committed]
+$ mvn clean compile exec:java -q
+=== Student Record Management System ===
+ID       | Name               | Department       | GPA  | Standing
+---------+--------------------+------------------+------+------------------
+S101     | Aarav Sharma       | Computer Science | 9.10 | First Class with Distinction
+S102     | Priya Nair         | Electronics      | 8.40 | First Class with Merit
+S103     | Rohan Verma        | Mechanical       | 6.75 | Good Standing
+S104     | Sneha Iyer         | Computer Science | 9.45 | First Class with Distinction
+
+Average GPA: 8.43
+Computer Science Students:
+  - Aarav Sharma (9.1)
+  - Sneha Iyer (9.45)
+
+$ git add src/main/java/com/hcl/studentrecord/Student.java
+$ git commit -m "Resolve merge conflict between honors-threshold and grading-labels in Student.java"
+[main 1a7cbbe] Resolve merge conflict between honors-threshold and grading-labels in Student.java
+
+================================================================================
+STEP 4: Connect Remote Repository and Demonstrate Push & Pull
+================================================================================
+$ git init --bare -b main "../remote-repo.git"
+Initialized empty Git repository in D:/HCLTech/Assignment/Assessment 3/remote-repo.git/
+
+$ git remote add origin "../remote-repo.git"
+$ git remote -v
+origin	../remote-repo.git (fetch)
+origin	../remote-repo.git (push)
+
+$ git push -u origin main
+To ../remote-repo.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+$ git push origin --all
+To ../remote-repo.git
+ * [new branch]      feature/department-analytics -> feature/department-analytics
+ * [new branch]      feature/grading-labels -> feature/grading-labels
+ * [new branch]      feature/honors-threshold -> feature/honors-threshold
+
+# [Collaborator cloned origin, added student S105 (Kavya Menon), committed & pushed]
+[main 4cc2cb2] Add student S105 (Kavya Menon) from remote collaborator
+ 1 file changed, 1 insertion(+)
+To d:\HCLTech\Assignment\Assessment 3\remote-repo.git
+   1a7cbbe..4cc2cb2  main -> main
+
+$ git pull origin main
+From ../remote-repo
+ * branch            main       -> FETCH_HEAD
+   1a7cbbe..4cc2cb2  main       -> origin/main
+Updating 1a7cbbe..4cc2cb2
+Fast-forward
+ src/main/java/com/hcl/studentrecord/StudentRecordApp.java | 1 +
+ 1 file changed, 1 insertion(+)
+
+$ mvn compile exec:java -q
+=== Student Record Management System ===
+ID       | Name               | Department       | GPA  | Standing
+---------+--------------------+------------------+------+------------------
+S101     | Aarav Sharma       | Computer Science | 9.10 | First Class with Distinction
+S102     | Priya Nair         | Electronics      | 8.40 | First Class with Merit
+S103     | Rohan Verma        | Mechanical       | 6.75 | Good Standing
+S104     | Sneha Iyer         | Computer Science | 9.45 | First Class with Distinction
+S105     | Kavya Menon        | Information Tech | 8.85 | First Class with Merit
+
+Average GPA: 8.51
+Computer Science Students:
+  - Aarav Sharma (9.1)
+  - Sneha Iyer (9.45)
+
+================================================================================
+STEP 5: Final Branch Listing & Full Commit History
+================================================================================
+$ git branch -a
+  feature/department-analytics
+  feature/grading-labels
+  feature/honors-threshold
+* main
+  remotes/origin/feature/department-analytics
+  remotes/origin/feature/grading-labels
+  remotes/origin/feature/honors-threshold
+  remotes/origin/main
+
+$ git log --oneline --graph --decorate --all
+* 4cc2cb2 (HEAD -> main, origin/main) Add student S105 (Kavya Menon) from remote collaborator
+*   1a7cbbe Resolve merge conflict between honors-threshold and grading-labels in Student.java
+|\  
+| * aa73aaf (origin/feature/grading-labels, feature/grading-labels) Update academic standing labels to descriptive tiers
+* |   43ada2c Merge branch 'feature/honors-threshold' into main
+|\ \  
+| |/  
+|/|   
+| * 6ba66b3 (origin/feature/honors-threshold, feature/honors-threshold) Refine GPA thresholds with Merit tier in academicStanding
+|/  
+*   7a5187a Merge branch 'feature/department-analytics' into main
+|\  
+| * 6628d9e (origin/feature/department-analytics, feature/department-analytics) Add department filter and average GPA analytics feature
+|/  
+* 5f793e8 Add base Java/Maven Student Record application
+* fc60744 Initialize repository with README.md and Java/Maven .gitignore

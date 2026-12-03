@@ -1,0 +1,4 @@
+# Keep nested standalone Git repositories out of the parent HCLTech-Trainig repo
+# (Full repository with .git/ history is archived in student-record-app.zip)
+student-record-app/
+remote-repo.git/

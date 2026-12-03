@@ -1,0 +1,46 @@
+======================================================================
+           STUDENT ASSESSMENT REPORT (MODERN JAVA 8-21)
+======================================================================
+Total Students   : 12
+Passing Criteria : >= 50.0 marks
+Passed Students  : 9 (75.0%)
+Highest Mark     : 100.00
+Average Mark     : 67.08
+
+--- Student Roster (Sorted by Marks Descending) ----------------------
+ID       | Name             | Marks | Grade | Status  | Remark
+---------+------------------+-------+-------+---------+------------------
+STU-111  | Siddharth Rao    | 100.0 |  A+   | PASS    | Outstanding
+STU-101  | Aarav Sharma     |  92.5 |  A+   | PASS    | Outstanding
+STU-109  | Dev Patel        |  88.0 |  A    | PASS    | Excellent
+STU-105  | Karthik Raj      |  84.5 |  A    | PASS    | Excellent
+STU-102  | Priya Nair       |  78.0 |  B    | PASS    | Very Good
+STU-107  | Vikram Singh     |  66.0 |  C    | PASS    | Good
+STU-112  | Pooja Menon      |  60.0 |  C    | PASS    | Good
+STU-110  | Neha Kulkarni    |  58.5 |  D    | PASS    | Pass
+STU-104  | Sneha Iyer       |  50.0 |  D    | PASS    | Pass
+STU-108  | Meera Joshi      |  49.5 |  F    | FAIL    | Needs Improvement
+STU-103  | Rohan Verma      |  45.0 |  F    | FAIL    | Needs Improvement
+STU-106  | Ananya Das       |  33.0 |  F    | FAIL    | Needs Improvement
+
+--- Grade Distribution -----------------------------------------------
+A+ (Outstanding      ): 2
+A  (Excellent        ): 2
+B  (Very Good        ): 1
+C  (Good             ): 2
+D  (Pass             ): 2
+F  (Needs Improvement): 3
+======================================================================
+
+--- Optional Student Search Demo -------------------------------------
+Search Query : STU-104
+Status       : FOUND
+Details      : STU-104 | Sneha Iyer | Marks: 50.0 | Grade: D (Pass)
+Search Query :  stu-101 
+Status       : FOUND
+Details      : STU-101 | Aarav Sharma | Marks: 92.5 | Grade: A+ (Outstanding)
+Search Query : STU-999
+Status       : NOT FOUND
+Details      : No matching student record exists.
+Name Lookup  : Found -> Priya Nair (B)
+Name Lookup  : 'Unknown Student' safely handled (no result)

@@ -1,0 +1,127 @@
+================================================================================
+1. MAVEN TEST BEFORE FIX (REPRODUCING LOGICAL DEFECT)
+================================================================================
+$ mvn test
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.hcl.assessment4.InvoiceCalculatorTest
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.278 s <<< FAILURE! -- in com.hcl.assessment4.InvoiceCalculatorTest
+[ERROR] com.hcl.assessment4.InvoiceCalculatorTest.appliesTwentyPercentDiscountForSave20Coupon -- Time elapsed: 0.030 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <1600.0> but was: <2000.0>
+	at com.hcl.assessment4.InvoiceCalculatorTest.appliesTwentyPercentDiscountForSave20Coupon(InvoiceCalculatorTest.java:35)
+[ERROR] com.hcl.assessment4.InvoiceCalculatorTest.appliesTenPercentDiscountForSave10Coupon -- Time elapsed: 0.008 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <900.0> but was: <1000.0>
+	at com.hcl.assessment4.InvoiceCalculatorTest.appliesTenPercentDiscountForSave10Coupon(InvoiceCalculatorTest.java:25)
+
+[INFO] Results:
+[ERROR] Failures:
+[ERROR]   InvoiceCalculatorTest.appliesTenPercentDiscountForSave10Coupon:25 expected: <900.0> but was: <1000.0>
+[ERROR]   InvoiceCalculatorTest.appliesTwentyPercentDiscountForSave20Coupon:35 expected: <1600.0> but was: <2000.0>
+[ERROR] Tests run: 5, Failures: 2, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+
+================================================================================
+2. JDB BREAKPOINT & VARIABLE INSPECTION (BEFORE FIX)
+================================================================================
+Initializing jdb ...
+> Deferring breakpoint com.hcl.assessment4.InvoiceCalculator:44.
+It will be set after the class is loaded.
+> run com.hcl.assessment4.Assessment4App
+VM Started: Set deferred breakpoint com.hcl.assessment4.InvoiceCalculator:44
+
+Breakpoint hit: "thread=main", com.hcl.assessment4.InvoiceCalculator.calculateTotalAfterDiscount(), line=44 bci=13
+
+main[1] where
+  [1] com.hcl.assessment4.InvoiceCalculator.calculateTotalAfterDiscount (InvoiceCalculator.java:44)
+  [2] com.hcl.assessment4.Assessment4App.main (Assessment4App.java:20)
+main[1] locals
+Method arguments:
+items = instance of java.util.ImmutableCollections$List12(id=822)
+couponCode = "  save10  "
+Local variables:
+subtotal = 2500.0
+discountPercent = 10
+main[1] eval discountPercent / 100
+ discountPercent / 100 = 0
+main[1] eval discountPercent / 100.0
+ discountPercent / 100.0 = 0.1
+main[1] step
+Step completed: "thread=main", com.hcl.assessment4.InvoiceCalculator.calculateTotalAfterDiscount(), line=45 bci=23
+
+main[1] locals
+Method arguments:
+items = instance of java.util.ImmutableCollections$List12(id=822)
+couponCode = "  save10  "
+Local variables:
+subtotal = 2500.0
+discountPercent = 10
+discountAmount = 0.0
+main[1] cont
+=== Order Invoice Summary ===
+SKU-101  | Mechanical Keyboard    | Qty: 1 | Line Total: 1500.00
+SKU-102  | Wireless Mouse         | Qty: 2 | Line Total: 1000.00
+Subtotal          : 2500.00
+Coupon (SAVE10)   : 10%
+Payable Total     : 2500.00
+
+================================================================================
+3. JDB VERIFICATION (AFTER FIX: discountPercent / 100.0)
+================================================================================
+Breakpoint hit: "thread=main", com.hcl.assessment4.InvoiceCalculator.calculateTotalAfterDiscount(), line=45 bci=24
+
+main[1] locals
+Method arguments:
+items = instance of java.util.ImmutableCollections$List12(id=822)
+couponCode = "  save10  "
+Local variables:
+subtotal = 2500.0
+discountPercent = 10
+discountAmount = 250.0
+main[1] cont
+=== Order Invoice Summary ===
+SKU-101  | Mechanical Keyboard    | Qty: 1 | Line Total: 1500.00
+SKU-102  | Wireless Mouse         | Qty: 2 | Line Total: 1000.00
+Subtotal          : 2500.00
+Coupon (SAVE10)   : 10%
+Payable Total     : 2250.00
+
+================================================================================
+4. MAVEN LIFECYCLE PHASES (AFTER FIX): compile, test, package, exec:java
+================================================================================
+$ mvn clean compile
+[INFO] --- clean:3.2.0:clean (default-clean) @ order-invoice-debugger ---
+[INFO] Deleting D:\HCLTech\Assignment\Assessment 4\target
+[INFO] --- compiler:3.13.0:compile (default-compile) @ order-invoice-debugger ---
+[INFO] Compiling 4 source files with javac [debug release 21] to target\classes
+[INFO] BUILD SUCCESS
+
+$ mvn test
+[INFO] --- surefire:3.5.4:test (default-test) @ order-invoice-debugger ---
+[INFO] Running com.hcl.assessment4.InvoiceCalculatorTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.313 s -- in com.hcl.assessment4.InvoiceCalculatorTest
+[INFO] Results:
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+$ mvn package
+[INFO] --- jar:3.5.0:jar (default-jar) @ order-invoice-debugger ---
+[INFO] Building jar: D:\HCLTech\Assignment\Assessment 4\target\order-invoice-debugger-1.0.0.jar
+[INFO] BUILD SUCCESS
+
+$ mvn exec:java -q
+=== Order Invoice Summary ===
+SKU-101  | Mechanical Keyboard    | Qty: 1 | Line Total: 1500.00
+SKU-102  | Wireless Mouse         | Qty: 2 | Line Total: 1000.00
+Subtotal          : 2500.00
+Coupon (SAVE10)   : 10%
+Payable Total     : 2250.00
+
+================================================================================
+5. STACK TRACE CAPTURE (StackTraceDemo)
+================================================================================
+$ java -cp "target\classes;%USERPROFILE%\.m2\repository\org\apache\commons\commons-lang3\3.14.0\commons-lang3-3.14.0.jar" com.hcl.assessment4.StackTraceDemo
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+	at com.hcl.assessment4.StackTraceDemo.parseOrderLine(StackTraceDemo.java:32)
+	at com.hcl.assessment4.StackTraceDemo.loadOrderBatch(StackTraceDemo.java:23)
+	at com.hcl.assessment4.StackTraceDemo.main(StackTraceDemo.java:17)

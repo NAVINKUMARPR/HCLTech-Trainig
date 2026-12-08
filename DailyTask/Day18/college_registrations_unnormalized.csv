@@ -1,0 +1,5 @@
+reg_id,student_id,student_name,student_email,department,semester,courses,course_fees,faculty_ids,faculty_names,faculty_offices,total_fee,paid_status
+R101,S01,Aarav Sharma,aarav@college.edu,CSE,Sem-3,"CS101;CS102","5000;4500","F01;F02","Dr. Rao;Prof. Meera","A-101;A-105",9500,Paid
+R102,S02,Priya Nair,priya@college.edu,ECE,Sem-3,"EC201;CS101","4800;5000","F03;F01","Dr. Kiran;Dr. Rao","B-202;A-101",9800,Paid
+R103,S03,Rohan Verma,rohan@college.edu,MECH,Sem-3,"ME105","4200","F04","Prof. Arjun","C-110",4200,Pending
+R104,S01,Aarav Sharma,aarav@college.edu,CSE,Sem-4,"CS201;CS202","5500;5200","F02;F05","Prof. Meera;Dr. Kavya","A-105;A-204",10700,Paid

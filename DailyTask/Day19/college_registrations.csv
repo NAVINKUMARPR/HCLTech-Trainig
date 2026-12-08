@@ -1,0 +1,4 @@
+reg_id,student_id,student_name,courses,faculty_names,fees,paid_status
+R1,S1,Aarav,"CS101,CS102","Dr. Rao,Prof. Meera",9500,Paid
+R2,S2,Priya,"CS101,EC201","Dr. Rao,Dr. Kiran",9800,Paid
+R3,S1,Aarav,"CS201","Prof. Meera",5500,Pending

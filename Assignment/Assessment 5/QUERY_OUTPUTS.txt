@@ -1,0 +1,221 @@
+================================================================================
+Assignment 5 — SQL and Database: Observed Execution Outputs
+Database Engine : H2 2.3.232 (jdbc:h2:mem:test_college_db;MODE=MySQL)
+Script Executed : assignment5_sql_database.sql
+================================================================================
+
+-- -----------------------------------------------------------------------------
+-- SECTION 1 & 2: Schema Creation & Seed Data (12 students, 6 courses, 16 enrollments)
+-- -----------------------------------------------------------------------------
+(Update count: 0, 108 ms)
+(Update count: 0, 1 ms)
+(Update count: 0, 2 ms)
+(Update count: 0, 0 ms)
+(Update count: 0, 0 ms)
+(Update count: 0, 54 ms)
+(Update count: 0, 2 ms)
+(Update count: 0, 40 ms)
+(Update count: 0, 1 ms)
+(Update count: 0, 0 ms)
+(Update count: 12, 9 ms)
+(Update count: 6, 3 ms)
+(Update count: 16, 14 ms)
+
+-- -----------------------------------------------------------------------------
+-- SECTION 3: SELECT Queries Using WHERE, IN, BETWEEN, and LIKE
+-- -----------------------------------------------------------------------------
+
+-- Q1 (WHERE): Students with GPA >= 8.50
+STUDENT_ID | STUDENT_NAME   | DEPARTMENT             | GPA
+102        | Ananya Iyer    | Computer Science       | 9.40
+110        | Divya Menon    | Information Technology | 9.25
+106        | Meera Krishnan | Information Technology | 9.10
+101        | Aarav Sharma   | Computer Science       | 8.90
+104        | Priya Nair     | Electronics            | 8.75
+108        | Sneha Kulkarni | Electronics            | 8.60
+(6 rows, 14 ms)
+
+-- Q2 (IN): Students in Computer Science or Information Technology
+STUDENT_ID | STUDENT_NAME   | DEPARTMENT             | ADMISSION_DATE
+101        | Aarav Sharma   | Computer Science       | 2023-08-01
+102        | Ananya Iyer    | Computer Science       | 2023-08-01
+105        | Karthik Reddy  | Computer Science       | 2024-01-18
+109        | Vikram Joshi   | Computer Science       | 2025-01-10
+110        | Divya Menon    | Information Technology | 2024-07-20
+106        | Meera Krishnan | Information Technology | 2024-07-10
+103        | Rohan Verma    | Information Technology | 2024-01-15
+(7 rows, 2 ms)
+
+-- Q3 (BETWEEN): Courses with course_fee BETWEEN 5000.00 AND 6500.00
+COURSE_ID | COURSE_CODE | COURSE_NAME                    | CREDITS | COURSE_FEE
+203       | IT301       | Cloud Computing Essentials     | 3       | 5000.00
+201       | CS101       | Database Management Systems    | 4       | 5500.00
+202       | CS202       | Data Structures and Algorithms | 4       | 6000.00
+204       | EC201       | Embedded Systems Design        | 4       | 6500.00
+(4 rows, 1 ms)
+
+-- Q4 (LIKE): Students whose name starts with 'A'
+STUDENT_ID | STUDENT_NAME | EMAIL                       | DEPARTMENT
+101        | Aarav Sharma | aarav.sharma@university.edu | Computer Science
+111        | Aditya Rao   | aditya.rao@university.edu   | Mechanical
+102        | Ananya Iyer  | ananya.iyer@university.edu  | Computer Science
+107        | Arjun Patel  | arjun.patel@university.edu  | Mechanical
+(4 rows, 12 ms)
+
+-- Q5 (Combined WHERE + LIKE + BETWEEN + IN)
+STUDENT_NAME   | COURSE_CODE | COURSE_NAME                    | SCORE | STATUS
+Ananya Iyer    | CS101       | Database Management Systems    | 95.00 | COMPLETED
+Ananya Iyer    | CS202       | Data Structures and Algorithms | 92.00 | COMPLETED
+Aarav Sharma   | CS101       | Database Management Systems    | 91.50 | COMPLETED
+Meera Krishnan | CS101       | Database Management Systems    | 88.50 | COMPLETED
+Aarav Sharma   | CS202       | Data Structures and Algorithms | 86.00 | COMPLETED
+Rohan Verma    | CS101       | Database Management Systems    | 84.00 | COMPLETED
+Vikram Joshi   | CS202       | Data Structures and Algorithms | 81.00 | ENROLLED
+(7 rows, 7 ms)
+
+-- -----------------------------------------------------------------------------
+-- SECTION 4: INNER JOIN and LEFT JOIN Queries
+-- -----------------------------------------------------------------------------
+
+-- Q6 (INNER JOIN): Enrolled students with course information
+ENROLLMENT_ID | STUDENT_ID | STUDENT_NAME   | COURSE_CODE | COURSE_NAME                    | ENROLLMENT_DATE | SCORE | STATUS
+1001          | 101        | Aarav Sharma   | CS101       | Database Management Systems    | 2024-08-01      | 91.50 | COMPLETED
+1005          | 101        | Aarav Sharma   | CS202       | Data Structures and Algorithms | 2025-01-15      | 86.00 | COMPLETED
+1002          | 102        | Ananya Iyer    | CS101       | Database Management Systems    | 2024-08-01      | 95.00 | COMPLETED
+1006          | 102        | Ananya Iyer    | CS202       | Data Structures and Algorithms | 2025-01-15      | 92.00 | COMPLETED
+1003          | 103        | Rohan Verma    | CS101       | Database Management Systems    | 2024-08-02      | 84.00 | COMPLETED
+1009          | 103        | Rohan Verma    | IT301       | Cloud Computing Essentials     | 2024-08-05      | 87.00 | COMPLETED
+1012          | 104        | Priya Nair     | EC201       | Embedded Systems Design        | 2024-08-04      | 85.00 | COMPLETED
+1016          | 104        | Priya Nair     | ME105       | Engineering Mechanics          | 2025-01-20      | 74.00 | ENROLLED
+1007          | 105        | Karthik Reddy  | CS202       | Data Structures and Algorithms | 2025-01-16      | 76.00 | ENROLLED
+1004          | 106        | Meera Krishnan | CS101       | Database Management Systems    | 2024-08-02      | 88.50 | COMPLETED
+1010          | 106        | Meera Krishnan | IT301       | Cloud Computing Essentials     | 2024-08-05      | 90.00 | COMPLETED
+1015          | 107        | Arjun Patel    | ME105       | Engineering Mechanics          | 2024-08-07      | 72.50 | COMPLETED
+1013          | 108        | Sneha Kulkarni | EC201       | Embedded Systems Design        | 2025-01-18      | 79.00 | ENROLLED
+1008          | 109        | Vikram Joshi   | CS202       | Data Structures and Algorithms | 2025-01-16      | 81.00 | ENROLLED
+1014          | 110        | Divya Menon    | EC201       | Embedded Systems Design        | 2025-01-18      | 82.00 | ENROLLED
+1011          | 110        | Divya Menon    | IT301       | Cloud Computing Essentials     | 2024-08-06      | 93.50 | COMPLETED
+(16 rows, 3 ms)
+
+-- Q7 (LEFT JOIN from student): All students including unenrolled ones
+STUDENT_ID | STUDENT_NAME   | DEPARTMENT             | COURSE_CODE | COURSE_NAME                    | ENROLLMENT_STATUS
+101        | Aarav Sharma   | Computer Science       | CS101       | Database Management Systems    | COMPLETED
+101        | Aarav Sharma   | Computer Science       | CS202       | Data Structures and Algorithms | COMPLETED
+102        | Ananya Iyer    | Computer Science       | CS101       | Database Management Systems    | COMPLETED
+102        | Ananya Iyer    | Computer Science       | CS202       | Data Structures and Algorithms | COMPLETED
+103        | Rohan Verma    | Information Technology | CS101       | Database Management Systems    | COMPLETED
+103        | Rohan Verma    | Information Technology | IT301       | Cloud Computing Essentials     | COMPLETED
+104        | Priya Nair     | Electronics            | EC201       | Embedded Systems Design        | COMPLETED
+104        | Priya Nair     | Electronics            | ME105       | Engineering Mechanics          | ENROLLED
+105        | Karthik Reddy  | Computer Science       | CS202       | Data Structures and Algorithms | ENROLLED
+106        | Meera Krishnan | Information Technology | CS101       | Database Management Systems    | COMPLETED
+106        | Meera Krishnan | Information Technology | IT301       | Cloud Computing Essentials     | COMPLETED
+107        | Arjun Patel    | Mechanical             | ME105       | Engineering Mechanics          | COMPLETED
+108        | Sneha Kulkarni | Electronics            | EC201       | Embedded Systems Design        | ENROLLED
+109        | Vikram Joshi   | Computer Science       | CS202       | Data Structures and Algorithms | ENROLLED
+110        | Divya Menon    | Information Technology | EC201       | Embedded Systems Design        | ENROLLED
+110        | Divya Menon    | Information Technology | IT301       | Cloud Computing Essentials     | COMPLETED
+111        | Aditya Rao     | Mechanical             | null        | null                           | NOT_ENROLLED
+112        | Niharika Bose  | Electronics            | null        | null                           | NOT_ENROLLED
+(18 rows, 4 ms)
+
+-- Q8 (LEFT JOIN from course): All courses including courses with zero enrollments
+COURSE_ID | COURSE_CODE | COURSE_NAME                    | STUDENT_ID | STUDENT_NAME   | STATUS
+201       | CS101       | Database Management Systems    | 101        | Aarav Sharma   | COMPLETED
+201       | CS101       | Database Management Systems    | 102        | Ananya Iyer    | COMPLETED
+201       | CS101       | Database Management Systems    | 103        | Rohan Verma    | COMPLETED
+201       | CS101       | Database Management Systems    | 106        | Meera Krishnan | COMPLETED
+202       | CS202       | Data Structures and Algorithms | 101        | Aarav Sharma   | COMPLETED
+202       | CS202       | Data Structures and Algorithms | 102        | Ananya Iyer    | COMPLETED
+202       | CS202       | Data Structures and Algorithms | 105        | Karthik Reddy  | ENROLLED
+202       | CS202       | Data Structures and Algorithms | 109        | Vikram Joshi   | ENROLLED
+203       | IT301       | Cloud Computing Essentials     | 103        | Rohan Verma    | COMPLETED
+203       | IT301       | Cloud Computing Essentials     | 106        | Meera Krishnan | COMPLETED
+203       | IT301       | Cloud Computing Essentials     | 110        | Divya Menon    | COMPLETED
+204       | EC201       | Embedded Systems Design        | 104        | Priya Nair     | COMPLETED
+204       | EC201       | Embedded Systems Design        | 108        | Sneha Kulkarni | ENROLLED
+204       | EC201       | Embedded Systems Design        | 110        | Divya Menon    | ENROLLED
+205       | ME105       | Engineering Mechanics          | 104        | Priya Nair     | ENROLLED
+205       | ME105       | Engineering Mechanics          | 107        | Arjun Patel    | COMPLETED
+206       | CS405       | Applied Machine Learning       | null       | null           | null
+(17 rows, 2 ms)
+
+-- -----------------------------------------------------------------------------
+-- SECTION 5: Course-Wise Report (GROUP BY, HAVING, COUNT, AVG)
+-- -----------------------------------------------------------------------------
+
+-- Q9 (GROUP BY + COUNT + AVG): Full course-wise enrollment & score report
+COURSE_ID | COURSE_CODE | COURSE_NAME                    | TOTAL_ENROLLMENTS | AVG_SCORE | COURSE_FEE
+201       | CS101       | Database Management Systems    | 4                 | 89.75     | 5500.00
+202       | CS202       | Data Structures and Algorithms | 4                 | 83.75     | 6000.00
+203       | IT301       | Cloud Computing Essentials     | 3                 | 90.17     | 5000.00
+204       | EC201       | Embedded Systems Design        | 3                 | 82.00     | 6500.00
+205       | ME105       | Engineering Mechanics          | 2                 | 73.25     | 4200.00
+206       | CS405       | Applied Machine Learning       | 0                 | null      | 7500.00
+(6 rows, 18 ms)
+
+-- Q10 (GROUP BY + HAVING + COUNT + AVG): Courses with >= 3 enrollments and AVG(score) >= 83.00
+COURSE_ID | COURSE_CODE | COURSE_NAME                    | TOTAL_ENROLLMENTS | AVG_SCORE
+203       | IT301       | Cloud Computing Essentials     | 3                 | 90.17
+201       | CS101       | Database Management Systems    | 4                 | 89.75
+202       | CS202       | Data Structures and Algorithms | 4                 | 83.75
+(3 rows, 5 ms)
+
+-- -----------------------------------------------------------------------------
+-- SECTION 6: Transaction Demonstration (ROLLBACK & COMMIT)
+-- -----------------------------------------------------------------------------
+
+-- 6A. ROLLBACK Demo (Before Transaction)
+COURSE_ID | COURSE_CODE | COURSE_FEE
+205       | ME105       | 4200.00
+(1 row, 0 ms)
+
+ENROLLMENT_ID | STUDENT_ID | COURSE_ID | STATUS
+1015          | 107        | 205       | COMPLETED
+(1 row, 0 ms)
+
+-- BEGIN; UPDATE course (+20%); DELETE enrollment 1015;
+(Update count: 0, 0 ms)
+(Update count: 1, 8 ms)
+(Update count: 1, 0 ms)
+
+-- Uncommitted State Inside Transaction
+COURSE_ID | COURSE_CODE | UNCOMMITTED_FEE
+205       | ME105       | 5040.00
+(1 row, 0 ms)
+
+REMAINING_1015_INSIDE_TX
+0
+(1 row, 0 ms)
+
+-- ROLLBACK;
+(Update count: 0, 1 ms)
+
+-- Verified State After ROLLBACK (Original values restored)
+COURSE_ID | COURSE_CODE | FEE_AFTER_ROLLBACK
+205       | ME105       | 4200.00
+(1 row, 1 ms)
+
+ENROLLMENT_ID | STUDENT_ID | COURSE_ID | STATUS
+1015          | 107        | 205       | COMPLETED
+(1 row, 0 ms)
+
+-- 6B. COMMIT Demo (Before Transaction)
+STUDENT_ID | STUDENT_NAME | GPA
+111        | Aditya Rao   | 7.60
+(1 row, 0 ms)
+
+ENROLLMENTS_FOR_111_BEFORE
+0
+(1 row, 1 ms)
+
+-- BEGIN; INSERT enrollment 1017; UPDATE student 111 GPA; COMMIT;
+(Update count: 0, 0 ms)
+(Update count: 1, 1 ms)
+(Update count: 1, 0 ms)
+(Update count: 0, 0 ms)
+
+-- Verified State After COMMIT (Changes permanently saved)
+STUDENT_ID | STUDENT_NAME | GPA  | ENROLLMENT_ID | COURSE_CODE | STATUS
+111        | Aditya Rao   | 7.85 | 1017          | CS405       | ENROLLED
+(1 row, 2 ms)

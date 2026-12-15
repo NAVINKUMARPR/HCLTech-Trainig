@@ -37,10 +37,21 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <section className="login-brand" aria-label="Manuflow manufacturing platform">
-        <div className="login-brand-mark">M</div>
-        <div>
-          <p>Manufacturing operations</p>
-          <h1>Manuflow</h1>
+        <div className="login-brand-header">
+          <div className="login-brand-mark">M</div>
+          <div>
+            <p>Manufacturing operations</p>
+            <h1>Manuflow</h1>
+          </div>
+        </div>
+
+        <div className="login-brand-content">
+          <p className="login-kicker">Connected factory control</p>
+          <h2>Plan. Produce. Inspect. Deliver.</h2>
+          <p>One secure workspace for every step of the manufacturing lifecycle.</p>
+          <div className="role-strip" aria-label="Supported roles">
+            <span>Admin</span><span>Planner</span><span>Supervisor</span><span>Inspector</span>
+          </div>
         </div>
       </section>
 

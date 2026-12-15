@@ -4,9 +4,13 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import './App.css'
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, allowedRoles }) {
   const { session } = useAuth()
-  return session ? children : <Navigate to="/login" replace />
+  if (!session) return <Navigate to="/login" replace />
+  if (allowedRoles && !allowedRoles.includes(session.user?.role)) {
+    return <Navigate to="/" replace />
+  }
+  return children
 }
 
 function App() {

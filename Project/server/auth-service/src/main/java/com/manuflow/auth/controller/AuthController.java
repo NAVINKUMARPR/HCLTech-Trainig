@@ -12,6 +12,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -25,6 +27,13 @@ public class AuthController {
     public AuthController(AppUserRepository users, JwtService jwtService) {
         this.users = users;
         this.jwtService = jwtService;
+    }
+
+    @GetMapping("/me")
+    public LoginResponse.UserDto me(Authentication authentication) {
+        AppUser user = users.findByUsername(authentication.getName())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Session is invalid"));
+        return new LoginResponse.UserDto(user.getId(), user.getFullName(), user.getUsername(), user.getRole());
     }
 
     @PostMapping("/login")

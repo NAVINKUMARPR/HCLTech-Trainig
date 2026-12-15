@@ -1,5 +1,5 @@
-import { createContext, useContext, useMemo, useState } from 'react'
-import { login as loginRequest } from '../services/authService'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { getCurrentUser, login as loginRequest } from '../services/authService'
 
 const AuthContext = createContext(null)
 
@@ -10,35 +10,39 @@ export function AuthProvider({ children }) {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  useEffect(() => {
+    if (!session?.accessToken) return
+
+    getCurrentUser(session.accessToken)
+      .then((user) => {
+        const nextSession = { accessToken: session.accessToken, user }
+        localStorage.setItem('manufacturing_session', JSON.stringify(nextSession))
+        setSession(nextSession)
+      })
+      .catch(() => {
+        localStorage.removeItem('manufacturing_session')
+        setSession(null)
+      })
+  }, [])
+
   async function login(username, password) {
     setIsSubmitting(true)
     try {
-      try {
-        const result = await loginRequest(username, password)
-        const nextSession = {
-          accessToken: result.accessToken,
-          user: result.user,
-        }
-        localStorage.setItem('manufacturing_session', JSON.stringify(nextSession))
-        setSession(nextSession)
-        return nextSession
-      } catch {
-        const demoSession = {
-          accessToken: 'demo-session',
-          user: {
-            id: 1,
-            fullName: 'Alex Rivera',
-            username,
-            role: 'ADMIN',
-          },
-        }
-        localStorage.setItem('manufacturing_session', JSON.stringify(demoSession))
-        setSession(demoSession)
-        return demoSession
+      const result = await loginRequest(username, password)
+      const nextSession = {
+        accessToken: result.accessToken,
+        user: result.user,
       }
+      localSessionSet(nextSession)
+      return nextSession
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  function localSessionSet(nextSession) {
+    localStorage.setItem('manufacturing_session', JSON.stringify(nextSession))
+    setSession(nextSession)
   }
 
   function logout() {
@@ -46,7 +50,13 @@ export function AuthProvider({ children }) {
     setSession(null)
   }
 
-  const value = useMemo(() => ({ session, isSubmitting, login, logout }), [session, isSubmitting])
+  const value = useMemo(() => ({
+    session,
+    isSubmitting,
+    login,
+    logout,
+    hasRole: (...roles) => roles.includes(session?.user?.role),
+  }), [session, isSubmitting])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

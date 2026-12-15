@@ -19,17 +19,25 @@ export default function DashboardPage() {
   const { session, logout } = useAuth()
   const displayName = session?.user?.fullName || 'User'
   const initials = displayName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
+  const role = session?.user?.role
+  const navigation = [
+    { label: 'Overview', icon: '⌂', roles: ['ADMIN', 'PLANNER', 'SUPERVISOR', 'INSPECTOR'] },
+    { label: 'Orders', icon: '▦', roles: ['ADMIN', 'PLANNER'] },
+    { label: 'Production', icon: '⚙', roles: ['ADMIN', 'PLANNER', 'SUPERVISOR'] },
+    { label: 'Quality', icon: '✓', roles: ['ADMIN', 'INSPECTOR'] },
+    { label: 'Dispatch', icon: '↗', roles: ['ADMIN', 'PLANNER'] },
+  ].filter((item) => item.roles.includes(role))
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark">M</span><span>Manuflow</span></div>
         <nav aria-label="Primary navigation">
-          <button className="nav-item active"><span>⌂</span> Overview</button>
-          <button className="nav-item"><span>▦</span> Orders</button>
-          <button className="nav-item"><span>⚙</span> Production</button>
-          <button className="nav-item"><span>✓</span> Quality</button>
-          <button className="nav-item"><span>↗</span> Dispatch</button>
+          {navigation.map((item, index) => (
+            <button key={item.label} className={`nav-item ${index === 0 ? 'active' : ''}`}>
+              <span>{item.icon}</span> {item.label}
+            </button>
+          ))}
         </nav>
         <div className="user">
           <span className="avatar">{initials}</span>

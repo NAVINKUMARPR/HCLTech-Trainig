@@ -1,0 +1,794 @@
+﻿{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "Student Record Management REST API",
+                 "description":  "Spring Boot REST service for managing student records with layered architecture, Bean Validation, centralized @ControllerAdvice exception handling, and OpenAPI documentation.",
+                 "contact":  {
+                                 "name":  "NAVINKUMARPR",
+                                 "email":  "navinkumarpr1984@gmail.com"
+                             },
+                 "version":  "v1.0.0"
+             },
+    "servers":  [
+                    {
+                        "url":  "http://localhost:8080",
+                        "description":  "Local Development Server"
+                    }
+                ],
+    "tags":  [
+                 {
+                     "name":  "Students",
+                     "description":  "REST endpoints for creating, querying, updating, and deleting student records"
+                 }
+             ],
+    "paths":  {
+                  "/api/v1/students/{id}":  {
+                                                "get":  {
+                                                            "tags":  [
+                                                                         "Students"
+                                                                     ],
+                                                            "summary":  "Get student by ID",
+                                                            "description":  "Retrieves a single student record by its numeric database identifier.",
+                                                            "operationId":  "getStudentById",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "description":  "Student ID",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              },
+                                                                                   "example":  1
+                                                                               }
+                                                                           ],
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Student found",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Student not found",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        },
+                                                "put":  {
+                                                            "tags":  [
+                                                                         "Students"
+                                                                     ],
+                                                            "summary":  "Replace a student record",
+                                                            "description":  "Performs a full replacement (PUT) of all mutable fields for the specified student ID.",
+                                                            "operationId":  "updateStudent",
+                                                            "parameters":  [
+                                                                               {
+                                                                                   "name":  "id",
+                                                                                   "in":  "path",
+                                                                                   "description":  "Student ID",
+                                                                                   "required":  true,
+                                                                                   "schema":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int64"
+                                                                                              },
+                                                                                   "example":  1
+                                                                               }
+                                                                           ],
+                                                            "requestBody":  {
+                                                                                "content":  {
+                                                                                                "application/json":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/StudentUpdateRequest"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                            },
+                                                                                "required":  true
+                                                                            },
+                                                            "responses":  {
+                                                                              "200":  {
+                                                                                          "description":  "Student updated",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "400":  {
+                                                                                          "description":  "Validation error or malformed JSON",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Student not found",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      },
+                                                                              "409":  {
+                                                                                          "description":  "Duplicate roll number or email",
+                                                                                          "content":  {
+                                                                                                          "*/*":  {
+                                                                                                                      "schema":  {
+                                                                                                                                     "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                 }
+                                                                                                                  }
+                                                                                                      }
+                                                                                      }
+                                                                          }
+                                                        },
+                                                "delete":  {
+                                                               "tags":  [
+                                                                            "Students"
+                                                                        ],
+                                                               "summary":  "Delete a student record",
+                                                               "description":  "Deletes the student record matching the given ID and returns HTTP 204 No Content.",
+                                                               "operationId":  "deleteStudent",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "id",
+                                                                                      "in":  "path",
+                                                                                      "description":  "Student ID",
+                                                                                      "required":  true,
+                                                                                      "schema":  {
+                                                                                                     "type":  "integer",
+                                                                                                     "format":  "int64"
+                                                                                                 },
+                                                                                      "example":  1
+                                                                                  }
+                                                                              ],
+                                                               "responses":  {
+                                                                                 "204":  {
+                                                                                             "description":  "Student deleted"
+                                                                                         },
+                                                                                 "404":  {
+                                                                                             "description":  "Student not found",
+                                                                                             "content":  {
+                                                                                                             "*/*":  {
+                                                                                                                         "schema":  {
+                                                                                                                                        "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                    }
+                                                                                                                     }
+                                                                                                         }
+                                                                                         }
+                                                                             }
+                                                           },
+                                                "patch":  {
+                                                              "tags":  [
+                                                                           "Students"
+                                                                       ],
+                                                              "summary":  "Partially update a student record",
+                                                              "description":  "Applies a partial update (PATCH) using only the non-null fields supplied in the request body.",
+                                                              "operationId":  "patchStudent",
+                                                              "parameters":  [
+                                                                                 {
+                                                                                     "name":  "id",
+                                                                                     "in":  "path",
+                                                                                     "description":  "Student ID",
+                                                                                     "required":  true,
+                                                                                     "schema":  {
+                                                                                                    "type":  "integer",
+                                                                                                    "format":  "int64"
+                                                                                                },
+                                                                                     "example":  1
+                                                                                 }
+                                                                             ],
+                                                              "requestBody":  {
+                                                                                  "content":  {
+                                                                                                  "application/json":  {
+                                                                                                                           "schema":  {
+                                                                                                                                          "$ref":  "#/components/schemas/StudentPatchRequest"
+                                                                                                                                      }
+                                                                                                                       }
+                                                                                              },
+                                                                                  "required":  true
+                                                                              },
+                                                              "responses":  {
+                                                                                "200":  {
+                                                                                            "description":  "Student partially updated",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        },
+                                                                                "400":  {
+                                                                                            "description":  "Validation error or empty patch body",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        },
+                                                                                "404":  {
+                                                                                            "description":  "Student not found",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        },
+                                                                                "409":  {
+                                                                                            "description":  "Duplicate roll number or email",
+                                                                                            "content":  {
+                                                                                                            "*/*":  {
+                                                                                                                        "schema":  {
+                                                                                                                                       "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                   }
+                                                                                                                    }
+                                                                                                        }
+                                                                                        }
+                                                                            }
+                                                          }
+                                            },
+                  "/api/v1/students":  {
+                                           "get":  {
+                                                       "tags":  [
+                                                                    "Students"
+                                                                ],
+                                                       "summary":  "List student records",
+                                                       "description":  "Returns all student records, optionally filtered by department and/or enrollment status.",
+                                                       "operationId":  "listStudents",
+                                                       "parameters":  [
+                                                                          {
+                                                                              "name":  "department",
+                                                                              "in":  "query",
+                                                                              "description":  "Optional department filter (case-insensitive)",
+                                                                              "required":  false,
+                                                                              "schema":  {
+                                                                                             "type":  "string"
+                                                                                         },
+                                                                              "example":  "Computer Science"
+                                                                          },
+                                                                          {
+                                                                              "name":  "status",
+                                                                              "in":  "query",
+                                                                              "description":  "Optional enrollment status filter",
+                                                                              "required":  false,
+                                                                              "schema":  {
+                                                                                             "type":  "string",
+                                                                                             "description":  "Academic enrollment status of a student",
+                                                                                             "enum":  [
+                                                                                                          "ACTIVE",
+                                                                                                          "INACTIVE",
+                                                                                                          "GRADUATED",
+                                                                                                          "SUSPENDED"
+                                                                                                      ]
+                                                                                         },
+                                                                              "example":  "ACTIVE"
+                                                                          }
+                                                                      ],
+                                                       "responses":  {
+                                                                         "200":  {
+                                                                                     "description":  "Students retrieved successfully",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "type":  "array",
+                                                                                                                                "items":  {
+                                                                                                                                              "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                                          }
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 },
+                                                                         "400":  {
+                                                                                     "description":  "Invalid filter parameter",
+                                                                                     "content":  {
+                                                                                                     "*/*":  {
+                                                                                                                 "schema":  {
+                                                                                                                                "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                            }
+                                                                                                             }
+                                                                                                 }
+                                                                                 }
+                                                                     }
+                                                   },
+                                           "post":  {
+                                                        "tags":  [
+                                                                     "Students"
+                                                                 ],
+                                                        "summary":  "Register a new student",
+                                                        "description":  "Validates and persists a new student record, returning HTTP 201 Created with Location header.",
+                                                        "operationId":  "createStudent",
+                                                        "requestBody":  {
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+                                                                                                                                    "$ref":  "#/components/schemas/StudentCreateRequest"
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        },
+                                                                            "required":  true
+                                                                        },
+                                                        "responses":  {
+                                                                          "201":  {
+                                                                                      "description":  "Student created",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  },
+                                                                          "400":  {
+                                                                                      "description":  "Validation error or malformed JSON",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  },
+                                                                          "409":  {
+                                                                                      "description":  "Duplicate roll number or email",
+                                                                                      "content":  {
+                                                                                                      "*/*":  {
+                                                                                                                  "schema":  {
+                                                                                                                                 "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                             }
+                                                                                                              }
+                                                                                                  }
+                                                                                  }
+                                                                      }
+                                                    }
+                                       },
+                  "/api/v1/students/roll/{rollNumber}":  {
+                                                             "get":  {
+                                                                         "tags":  [
+                                                                                      "Students"
+                                                                                  ],
+                                                                         "summary":  "Get student by roll number",
+                                                                         "description":  "Retrieves a single student record by its unique university roll number.",
+                                                                         "operationId":  "getStudentByRollNumber",
+                                                                         "parameters":  [
+                                                                                            {
+                                                                                                "name":  "rollNumber",
+                                                                                                "in":  "path",
+                                                                                                "description":  "University roll number",
+                                                                                                "required":  true,
+                                                                                                "schema":  {
+                                                                                                               "type":  "string"
+                                                                                                           },
+                                                                                                "example":  "CS2026-001"
+                                                                                            }
+                                                                                        ],
+                                                                         "responses":  {
+                                                                                           "200":  {
+                                                                                                       "description":  "Student found",
+                                                                                                       "content":  {
+                                                                                                                       "*/*":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/StudentResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                                   }
+                                                                                                   },
+                                                                                           "404":  {
+                                                                                                       "description":  "Student not found",
+                                                                                                       "content":  {
+                                                                                                                       "*/*":  {
+                                                                                                                                   "schema":  {
+                                                                                                                                                  "$ref":  "#/components/schemas/ApiErrorResponse"
+                                                                                                                                              }
+                                                                                                                               }
+                                                                                                                   }
+                                                                                                   }
+                                                                                       }
+                                                                     }
+                                                         }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "StudentUpdateRequest":  {
+                                                                    "type":  "object",
+                                                                    "description":  "Request payload for full replacement (PUT) of an existing student record",
+                                                                    "properties":  {
+                                                                                       "rollNumber":  {
+                                                                                                          "type":  "string",
+                                                                                                          "description":  "Unique university roll number",
+                                                                                                          "example":  "CS2026-004",
+                                                                                                          "minLength":  1,
+                                                                                                          "pattern":  "^[A-Z0-9-]{4,20}$"
+                                                                                                      },
+                                                                                       "firstName":  {
+                                                                                                         "type":  "string",
+                                                                                                         "description":  "Student first name",
+                                                                                                         "example":  "Ananya",
+                                                                                                         "maxLength":  50,
+                                                                                                         "minLength":  2
+                                                                                                     },
+                                                                                       "lastName":  {
+                                                                                                        "type":  "string",
+                                                                                                        "description":  "Student last name",
+                                                                                                        "example":  "Sharma",
+                                                                                                        "maxLength":  50,
+                                                                                                        "minLength":  1
+                                                                                                    },
+                                                                                       "email":  {
+                                                                                                     "type":  "string",
+                                                                                                     "description":  "Unique institutional email address",
+                                                                                                     "example":  "ananya.sharma@university.edu",
+                                                                                                     "maxLength":  120,
+                                                                                                     "minLength":  0
+                                                                                                 },
+                                                                                       "department":  {
+                                                                                                          "type":  "string",
+                                                                                                          "description":  "Academic department",
+                                                                                                          "example":  "Computer Science \u0026 AI",
+                                                                                                          "maxLength":  80,
+                                                                                                          "minLength":  2
+                                                                                                      },
+                                                                                       "semester":  {
+                                                                                                        "type":  "integer",
+                                                                                                        "format":  "int32",
+                                                                                                        "description":  "Current semester (1 to 8)",
+                                                                                                        "example":  6,
+                                                                                                        "maximum":  8,
+                                                                                                        "minimum":  1
+                                                                                                    },
+                                                                                       "gpa":  {
+                                                                                                   "type":  "number",
+                                                                                                   "format":  "double",
+                                                                                                   "description":  "Cumulative GPA on a 0.0 to 10.0 scale",
+                                                                                                   "example":  9.15,
+                                                                                                   "maximum":  10.0,
+                                                                                                   "minimum":  0.0
+                                                                                               },
+                                                                                       "dateOfBirth":  {
+                                                                                                           "type":  "string",
+                                                                                                           "format":  "date",
+                                                                                                           "description":  "Date of birth (YYYY-MM-DD)",
+                                                                                                           "example":  "2004-08-14"
+                                                                                                       },
+                                                                                       "enrollmentDate":  {
+                                                                                                              "type":  "string",
+                                                                                                              "format":  "date",
+                                                                                                              "description":  "Enrollment date (YYYY-MM-DD)",
+                                                                                                              "example":  "2024-08-01"
+                                                                                                          },
+                                                                                       "status":  {
+                                                                                                      "type":  "string",
+                                                                                                      "description":  "Enrollment status",
+                                                                                                      "enum":  [
+                                                                                                                   "ACTIVE",
+                                                                                                                   "INACTIVE",
+                                                                                                                   "GRADUATED",
+                                                                                                                   "SUSPENDED"
+                                                                                                               ],
+                                                                                                      "example":  "ACTIVE"
+                                                                                                  }
+                                                                                   },
+                                                                    "required":  [
+                                                                                     "dateOfBirth",
+                                                                                     "enrollmentDate",
+                                                                                     "gpa",
+                                                                                     "semester",
+                                                                                     "status"
+                                                                                 ]
+                                                                },
+                                       "StudentResponse":  {
+                                                               "type":  "object",
+                                                               "description":  "Student record representation returned by the API",
+                                                               "properties":  {
+                                                                                  "id":  {
+                                                                                             "type":  "integer",
+                                                                                             "format":  "int64",
+                                                                                             "description":  "Database-generated student ID",
+                                                                                             "example":  1
+                                                                                         },
+                                                                                  "rollNumber":  {
+                                                                                                     "type":  "string",
+                                                                                                     "description":  "Unique university roll number",
+                                                                                                     "example":  "CS2026-001"
+                                                                                                 },
+                                                                                  "firstName":  {
+                                                                                                    "type":  "string",
+                                                                                                    "description":  "Student first name",
+                                                                                                    "example":  "Aarav"
+                                                                                                },
+                                                                                  "lastName":  {
+                                                                                                   "type":  "string",
+                                                                                                   "description":  "Student last name",
+                                                                                                   "example":  "Mehta"
+                                                                                               },
+                                                                                  "email":  {
+                                                                                                "type":  "string",
+                                                                                                "description":  "Institutional email address",
+                                                                                                "example":  "aarav.mehta@university.edu"
+                                                                                            },
+                                                                                  "department":  {
+                                                                                                     "type":  "string",
+                                                                                                     "description":  "Academic department",
+                                                                                                     "example":  "Computer Science"
+                                                                                                 },
+                                                                                  "semester":  {
+                                                                                                   "type":  "integer",
+                                                                                                   "format":  "int32",
+                                                                                                   "description":  "Current semester",
+                                                                                                   "example":  6
+                                                                                               },
+                                                                                  "gpa":  {
+                                                                                              "type":  "number",
+                                                                                              "format":  "double",
+                                                                                              "description":  "Cumulative GPA (0.0 - 10.0)",
+                                                                                              "example":  9.12
+                                                                                          },
+                                                                                  "dateOfBirth":  {
+                                                                                                      "type":  "string",
+                                                                                                      "format":  "date",
+                                                                                                      "description":  "Date of birth",
+                                                                                                      "example":  "2004-05-19"
+                                                                                                  },
+                                                                                  "enrollmentDate":  {
+                                                                                                         "type":  "string",
+                                                                                                         "format":  "date",
+                                                                                                         "description":  "Enrollment date",
+                                                                                                         "example":  "2023-08-01"
+                                                                                                     },
+                                                                                  "status":  {
+                                                                                                 "type":  "string",
+                                                                                                 "description":  "Current enrollment status",
+                                                                                                 "enum":  [
+                                                                                                              "ACTIVE",
+                                                                                                              "INACTIVE",
+                                                                                                              "GRADUATED",
+                                                                                                              "SUSPENDED"
+                                                                                                          ],
+                                                                                                 "example":  "ACTIVE"
+                                                                                             },
+                                                                                  "createdAt":  {
+                                                                                                    "type":  "string",
+                                                                                                    "format":  "date-time",
+                                                                                                    "description":  "Record creation timestamp (UTC)",
+                                                                                                    "example":  "2026-12-16T15:30:00Z"
+                                                                                                },
+                                                                                  "updatedAt":  {
+                                                                                                    "type":  "string",
+                                                                                                    "format":  "date-time",
+                                                                                                    "description":  "Record last-updated timestamp (UTC)",
+                                                                                                    "example":  "2026-12-16T15:35:00Z"
+                                                                                                }
+                                                                              }
+                                                           },
+                                       "ApiErrorResponse":  {
+                                                                "type":  "object",
+                                                                "description":  "Standardized error payload returned by centralized exception handling",
+                                                                "properties":  {
+                                                                                   "timestamp":  {
+                                                                                                     "type":  "string",
+                                                                                                     "format":  "date-time",
+                                                                                                     "description":  "UTC timestamp when the error occurred",
+                                                                                                     "example":  "2026-12-16T15:40:00Z"
+                                                                                                 },
+                                                                                   "status":  {
+                                                                                                  "type":  "integer",
+                                                                                                  "format":  "int32",
+                                                                                                  "description":  "HTTP status code",
+                                                                                                  "example":  400
+                                                                                              },
+                                                                                   "error":  {
+                                                                                                 "type":  "string",
+                                                                                                 "description":  "HTTP reason phrase",
+                                                                                                 "example":  "Bad Request"
+                                                                                             },
+                                                                                   "message":  {
+                                                                                                   "type":  "string",
+                                                                                                   "description":  "Human-readable error summary",
+                                                                                                   "example":  "Validation failed for one or more request fields"
+                                                                                               },
+                                                                                   "path":  {
+                                                                                                "type":  "string",
+                                                                                                "description":  "Request URI path",
+                                                                                                "example":  "/api/v1/students"
+                                                                                            },
+                                                                                   "fieldErrors":  {
+                                                                                                       "type":  "object",
+                                                                                                       "additionalProperties":  {
+                                                                                                                                    "type":  "string"
+                                                                                                                                },
+                                                                                                       "description":  "Field-level validation error messages keyed by field name"
+                                                                                                   }
+                                                                               }
+                                                            },
+                                       "StudentCreateRequest":  {
+                                                                    "type":  "object",
+                                                                    "description":  "Request payload for registering a new student record",
+                                                                    "properties":  {
+                                                                                       "rollNumber":  {
+                                                                                                          "type":  "string",
+                                                                                                          "description":  "Unique university roll number",
+                                                                                                          "example":  "CS2026-004",
+                                                                                                          "minLength":  1,
+                                                                                                          "pattern":  "^[A-Z0-9-]{4,20}$"
+                                                                                                      },
+                                                                                       "firstName":  {
+                                                                                                         "type":  "string",
+                                                                                                         "description":  "Student first name",
+                                                                                                         "example":  "Ananya",
+                                                                                                         "maxLength":  50,
+                                                                                                         "minLength":  2
+                                                                                                     },
+                                                                                       "lastName":  {
+                                                                                                        "type":  "string",
+                                                                                                        "description":  "Student last name",
+                                                                                                        "example":  "Sharma",
+                                                                                                        "maxLength":  50,
+                                                                                                        "minLength":  1
+                                                                                                    },
+                                                                                       "email":  {
+                                                                                                     "type":  "string",
+                                                                                                     "description":  "Unique institutional email address",
+                                                                                                     "example":  "ananya.sharma@university.edu",
+                                                                                                     "maxLength":  120,
+                                                                                                     "minLength":  0
+                                                                                                 },
+                                                                                       "department":  {
+                                                                                                          "type":  "string",
+                                                                                                          "description":  "Academic department",
+                                                                                                          "example":  "Computer Science",
+                                                                                                          "maxLength":  80,
+                                                                                                          "minLength":  2
+                                                                                                      },
+                                                                                       "semester":  {
+                                                                                                        "type":  "integer",
+                                                                                                        "format":  "int32",
+                                                                                                        "description":  "Current semester (1 to 8)",
+                                                                                                        "example":  5,
+                                                                                                        "maximum":  8,
+                                                                                                        "minimum":  1
+                                                                                                    },
+                                                                                       "gpa":  {
+                                                                                                   "type":  "number",
+                                                                                                   "format":  "double",
+                                                                                                   "description":  "Cumulative GPA on a 0.0 to 10.0 scale",
+                                                                                                   "example":  8.95,
+                                                                                                   "maximum":  10.0,
+                                                                                                   "minimum":  0.0
+                                                                                               },
+                                                                                       "dateOfBirth":  {
+                                                                                                           "type":  "string",
+                                                                                                           "format":  "date",
+                                                                                                           "description":  "Date of birth (YYYY-MM-DD)",
+                                                                                                           "example":  "2004-08-14"
+                                                                                                       },
+                                                                                       "enrollmentDate":  {
+                                                                                                              "type":  "string",
+                                                                                                              "format":  "date",
+                                                                                                              "description":  "Enrollment date (YYYY-MM-DD)",
+                                                                                                              "example":  "2024-08-01"
+                                                                                                          },
+                                                                                       "status":  {
+                                                                                                      "type":  "string",
+                                                                                                      "description":  "Enrollment status (defaults to ACTIVE when omitted)",
+                                                                                                      "enum":  [
+                                                                                                                   "ACTIVE",
+                                                                                                                   "INACTIVE",
+                                                                                                                   "GRADUATED",
+                                                                                                                   "SUSPENDED"
+                                                                                                               ],
+                                                                                                      "example":  "ACTIVE"
+                                                                                                  }
+                                                                                   },
+                                                                    "required":  [
+                                                                                     "dateOfBirth",
+                                                                                     "enrollmentDate",
+                                                                                     "gpa",
+                                                                                     "semester"
+                                                                                 ]
+                                                                },
+                                       "StudentPatchRequest":  {
+                                                                   "type":  "object",
+                                                                   "description":  "Request payload for partial update (PATCH) of a student record; only non-null fields are updated",
+                                                                   "properties":  {
+                                                                                      "rollNumber":  {
+                                                                                                         "type":  "string",
+                                                                                                         "description":  "Updated roll number",
+                                                                                                         "example":  "CS2026-009",
+                                                                                                         "pattern":  "^[A-Z0-9-]{4,20}$"
+                                                                                                     },
+                                                                                      "firstName":  {
+                                                                                                        "type":  "string",
+                                                                                                        "description":  "Updated first name",
+                                                                                                        "example":  "Ananya",
+                                                                                                        "maxLength":  50,
+                                                                                                        "minLength":  2,
+                                                                                                        "pattern":  ".*\\S.*"
+                                                                                                    },
+                                                                                      "lastName":  {
+                                                                                                       "type":  "string",
+                                                                                                       "description":  "Updated last name",
+                                                                                                       "example":  "Verma",
+                                                                                                       "maxLength":  50,
+                                                                                                       "minLength":  1,
+                                                                                                       "pattern":  ".*\\S.*"
+                                                                                                   },
+                                                                                      "email":  {
+                                                                                                    "type":  "string",
+                                                                                                    "description":  "Updated institutional email address",
+                                                                                                    "example":  "ananya.verma@university.edu",
+                                                                                                    "maxLength":  120,
+                                                                                                    "minLength":  0
+                                                                                                },
+                                                                                      "department":  {
+                                                                                                         "type":  "string",
+                                                                                                         "description":  "Updated academic department",
+                                                                                                         "example":  "Data Science",
+                                                                                                         "maxLength":  80,
+                                                                                                         "minLength":  2,
+                                                                                                         "pattern":  ".*\\S.*"
+                                                                                                     },
+                                                                                      "semester":  {
+                                                                                                       "type":  "integer",
+                                                                                                       "format":  "int32",
+                                                                                                       "description":  "Updated semester (1 to 8)",
+                                                                                                       "example":  6,
+                                                                                                       "maximum":  8,
+                                                                                                       "minimum":  1
+                                                                                                   },
+                                                                                      "gpa":  {
+                                                                                                  "type":  "number",
+                                                                                                  "format":  "double",
+                                                                                                  "description":  "Updated GPA on a 0.0 to 10.0 scale",
+                                                                                                  "example":  9.3,
+                                                                                                  "maximum":  10.0,
+                                                                                                  "minimum":  0.0
+                                                                                              },
+                                                                                      "dateOfBirth":  {
+                                                                                                          "type":  "string",
+                                                                                                          "format":  "date",
+                                                                                                          "description":  "Updated date of birth (YYYY-MM-DD)",
+                                                                                                          "example":  "2004-08-14"
+                                                                                                      },
+                                                                                      "enrollmentDate":  {
+                                                                                                             "type":  "string",
+                                                                                                             "format":  "date",
+                                                                                                             "description":  "Updated enrollment date (YYYY-MM-DD)",
+                                                                                                             "example":  "2024-08-01"
+                                                                                                         },
+                                                                                      "status":  {
+                                                                                                     "type":  "string",
+                                                                                                     "description":  "Updated enrollment status",
+                                                                                                     "enum":  [
+                                                                                                                  "ACTIVE",
+                                                                                                                  "INACTIVE",
+                                                                                                                  "GRADUATED",
+                                                                                                                  "SUSPENDED"
+                                                                                                              ],
+                                                                                                     "example":  "GRADUATED"
+                                                                                                 }
+                                                                                  }
+                                                               }
+                                   }
+                   }
+}

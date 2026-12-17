@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "Day 28 - Books API",
+    "description": "In-memory Books REST API collection: CRUD, query param search, 201 + Location on create, 204 on delete.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get All Books",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "2. Search Books (Query Params)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/books?title=spring&available=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "books"],
+          "query": [
+            { "key": "title", "value": "spring" },
+            { "key": "available", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get Book by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books/1"
+      }
+    },
+    {
+      "name": "4. Create Book (201 + Location)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Microservices Guide\",\n  \"author\": \"K. Rao\",\n  \"isbn\": \"978-0000000004\",\n  \"publishedYear\": 2025,\n  \"available\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "5. Update Book",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Microservices Guide (2nd Ed)\",\n  \"author\": \"K. Rao\",\n  \"isbn\": \"978-0000000004\",\n  \"publishedYear\": 2026,\n  \"available\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/books/4"
+      }
+    },
+    {
+      "name": "6. Delete Book (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/books/4"
+      }
+    }
+  ]
+}

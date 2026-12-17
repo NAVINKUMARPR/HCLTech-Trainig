@@ -1,9 +1,0 @@
-{
-  "name": "manuflow-project",
-  "private": true,
-  "scripts": {
-    "install:client": "npm install --prefix client",
-    "build": "npm install --prefix client && npm run build --prefix client",
-    "build:client": "npm install --prefix client && npm run build --prefix client"
-  }
-}

@@ -1,0 +1,113 @@
+{
+  "info": {
+    "name": "Manuflow Manufacturing API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. List Products",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/v1/products"
+      }
+    },
+    {
+      "name": "3. Create Product (201 + Location)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productCode\": \"PROD-201\",\n  \"productName\": \"Hydraulic Piston D\",\n  \"unitOfMeasure\": \"UNITS\",\n  \"active\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Create Customer Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerReference\": \"CUST-ORD-2026\",\n  \"productId\": 1,\n  \"orderedQuantity\": 50,\n  \"orderDate\": \"2026-12-17\",\n  \"dueDate\": \"2026-12-25\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Create Production Order",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/production-orders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerOrderId\": 1,\n  \"plannedQuantity\": 50,\n  \"priority\": 1,\n  \"plannedStart\": \"2026-12-18\",\n  \"plannedEnd\": \"2026-12-24\"\n}"
+        }
+      }
+    },
+    {
+      "name": "6. Schedule Production Orders",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/api/v1/production-orders/schedule?policy=PRIORITY"
+      }
+    },
+    {
+      "name": "7. Record Shift Production Entry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/shifts/1/entries",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productionOrderId\": 1,\n  \"machineId\": 1,\n  \"supervisorId\": 3,\n  \"productionDate\": \"2026-12-18\",\n  \"producedQuantity\": 50\n}"
+        }
+      }
+    },
+    {
+      "name": "8. Record Quality Inspection",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/inspections",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productionEntryId\": 1,\n  \"inspectorId\": 4,\n  \"inspectedQuantity\": 50,\n  \"acceptedQuantity\": 48,\n  \"rejectedQuantity\": 2,\n  \"rejectionReason\": \"Minor burr\"\n}"
+        }
+      }
+    },
+    {
+      "name": "9. Create Dispatch",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "http://localhost:8081/api/v1/dispatches",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerOrderId\": 1,\n  \"dispatchedQuantity\": 48,\n  \"carrierReference\": \"TRUCK-09\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10. Get OEE Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/api/v1/dashboard/oee"
+      }
+    }
+  ]
+}

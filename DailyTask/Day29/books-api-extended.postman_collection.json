@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Day 29 - Books API Extended",
+    "description": "Extended Books REST API: JSON/XML via Accept header, PATCH partial update, and nested /api/authors/{id}/books.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Books (JSON - Accept: application/json)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "2. Get Book 1 (XML - Accept: application/xml)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/xml" }
+        ],
+        "url": "{{baseUrl}}/api/books/1"
+      }
+    },
+    {
+      "name": "3. Partial Update Book (PATCH /api/books/1)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"available\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/books/1"
+      }
+    },
+    {
+      "name": "4. List Books by Author (GET /api/authors/2/books)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/api/authors/2/books"
+      }
+    },
+    {
+      "name": "5. List Books by Author as XML (Accept: application/xml)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/xml" }
+        ],
+        "url": "{{baseUrl}}/api/authors/2/books"
+      }
+    },
+    {
+      "name": "6. Create Book Under Author (POST /api/authors/2/books)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Spring Security Notes\",\n  \"isbn\": \"978-0000000006\",\n  \"publishedYear\": 2026,\n  \"available\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/authors/2/books"
+      }
+    }
+  ]
+}

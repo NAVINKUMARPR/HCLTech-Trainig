@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "Day 30 - Books API Validation & ProblemDetail",
+    "description": "Tests DTO validation, custom @ValidIsbn annotation, and RFC 9457 ProblemDetail with field errors.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Valid Book (ISBN-13 -> 201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Clean Architecture Notes\",\n  \"author\": \"R. Martin\",\n  \"isbn\": \"978-1617294945\",\n  \"publishedYear\": 2025,\n  \"available\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "2. Create Valid Book (ISBN-10 -> 201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Algorithms Guide\",\n  \"author\": \"S. Das\",\n  \"isbn\": \"0-306-40615-2\",\n  \"publishedYear\": 2021,\n  \"available\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "3. Create Invalid Book -> 400 ProblemDetail with errors[]",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"A\",\n  \"author\": \"\",\n  \"isbn\": \"123-INVALID\",\n  \"publishedYear\": 1800\n}"
+        },
+        "url": "{{baseUrl}}/api/books"
+      }
+    },
+    {
+      "name": "4. Patch Invalid ISBN -> 400 ProblemDetail",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"978-0132350889\"\n}"
+        },
+        "url": "{{baseUrl}}/api/books/1"
+      }
+    },
+    {
+      "name": "5. Get Missing Book -> 404 ProblemDetail",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/books/999"
+      }
+    }
+  ]
+}

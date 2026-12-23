@@ -1,0 +1,669 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Books API",
+    "description": "In-memory Books REST API with Bean Validation, custom @ValidIsbn checks, and RFC 9457 ProblemDetail error responses.",
+    "contact": {
+      "name": "Library API Team",
+      "email": "library-api@example.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    },
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Local development server"
+    }
+  ],
+  "security": [
+    {}
+  ],
+  "tags": [
+    {
+      "name": "Books",
+      "description": "CRUD and search endpoints for managing library books"
+    }
+  ],
+  "paths": {
+    "/api/books/{id}": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Get a book by ID",
+        "description": "Fetches a single book resource by its unique ID.",
+        "operationId": "getBookById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Book found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "BookNotFound": {
+                    "description": "BookNotFound",
+                    "value": {
+                      "type": "urn:problem-type:book-not-found",
+                      "title": "Book Not Found",
+                      "status": 404,
+                      "detail": "Book not found with id: 999",
+                      "instance": "http://127.0.0.1:8080/api/books/999",
+                      "timestamp": "2026-12-23T03:20:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Replace an existing book",
+        "description": "Validates and replaces all fields of an existing book.",
+        "operationId": "updateBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Book updated",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "ValidationError": {
+                    "description": "ValidationError",
+                    "value": {
+                      "type": "urn:problem-type:validation-error",
+                      "title": "Validation Error",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "http://127.0.0.1:8080/api/books",
+                      "timestamp": "2026-12-23T03:20:00Z",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "rejectedValue": "123-INVALID",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "BookNotFound": {
+                    "description": "BookNotFound",
+                    "value": {
+                      "type": "urn:problem-type:book-not-found",
+                      "title": "Book Not Found",
+                      "status": 404,
+                      "detail": "Book not found with id: 999",
+                      "instance": "http://127.0.0.1:8080/api/books/999",
+                      "timestamp": "2026-12-23T03:20:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Delete a book",
+        "description": "Removes a book by ID and returns 204 No Content.",
+        "operationId": "deleteBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Book deleted"
+          },
+          "404": {
+            "description": "Book not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "BookNotFound": {
+                    "description": "BookNotFound",
+                    "value": {
+                      "type": "urn:problem-type:book-not-found",
+                      "title": "Book Not Found",
+                      "status": 404,
+                      "detail": "Book not found with id: 999",
+                      "instance": "http://127.0.0.1:8080/api/books/999",
+                      "timestamp": "2026-12-23T03:20:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Partially update a book",
+        "description": "Updates only non-null fields provided in the payload.",
+        "operationId": "patchBook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Book ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchBookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Book patched",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "ValidationError": {
+                    "description": "ValidationError",
+                    "value": {
+                      "type": "urn:problem-type:validation-error",
+                      "title": "Validation Error",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "http://127.0.0.1:8080/api/books",
+                      "timestamp": "2026-12-23T03:20:00Z",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "rejectedValue": "123-INVALID",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Book not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "BookNotFound": {
+                    "description": "BookNotFound",
+                    "value": {
+                      "type": "urn:problem-type:book-not-found",
+                      "title": "Book Not Found",
+                      "status": 404,
+                      "detail": "Book not found with id: 999",
+                      "instance": "http://127.0.0.1:8080/api/books/999",
+                      "timestamp": "2026-12-23T03:20:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/books": {
+      "get": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "List or search books",
+        "description": "Returns all books or filters by optional title, author, and availability query parameters.",
+        "operationId": "getBooks",
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "description": "Case-insensitive title substring",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "spring"
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "description": "Case-insensitive author substring",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Nair"
+          },
+          {
+            "name": "available",
+            "in": "query",
+            "description": "Filter by availability",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching books returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameter type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "ValidationError": {
+                    "description": "ValidationError",
+                    "value": {
+                      "type": "urn:problem-type:validation-error",
+                      "title": "Validation Error",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "http://127.0.0.1:8080/api/books",
+                      "timestamp": "2026-12-23T03:20:00Z",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "rejectedValue": "123-INVALID",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Books"
+        ],
+        "summary": "Create a new book",
+        "description": "Validates the request DTO (including @ValidIsbn) and creates a new book with a Location header.",
+        "operationId": "createBook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Book created",
+            "headers": {
+              "Location": {
+                "description": "URI of the created book",
+                "style": "simple",
+                "schema": {
+                  "example": "http://127.0.0.1:8080/api/books/4"
+                }
+              }
+            },
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblemResponse"
+                },
+                "examples": {
+                  "ValidationError": {
+                    "description": "ValidationError",
+                    "value": {
+                      "type": "urn:problem-type:validation-error",
+                      "title": "Validation Error",
+                      "status": 400,
+                      "detail": "Request validation failed",
+                      "instance": "http://127.0.0.1:8080/api/books",
+                      "timestamp": "2026-12-23T03:20:00Z",
+                      "errors": [
+                        {
+                          "field": "isbn",
+                          "rejectedValue": "123-INVALID",
+                          "message": "must be a valid ISBN-10 or ISBN-13"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateBookRequest": {
+        "type": "object",
+        "description": "Payload for creating or replacing a book",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Book title",
+            "example": "Spring Boot in Practice",
+            "maxLength": 120,
+            "minLength": 2
+          },
+          "author": {
+            "type": "string",
+            "description": "Primary author name",
+            "example": "S. Musib",
+            "maxLength": 80,
+            "minLength": 2
+          },
+          "isbn": {
+            "type": "string",
+            "description": "Valid ISBN-10 or ISBN-13 (hyphens optional)",
+            "example": "978-1617294945",
+            "minLength": 1
+          },
+          "publishedYear": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Four-digit publication year",
+            "example": 2024,
+            "maximum": 2100,
+            "minimum": 1900
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether a copy is currently available to borrow",
+            "example": true
+          }
+        },
+        "required": [
+          "publishedYear"
+        ]
+      },
+      "ApiProblemResponse": {
+        "type": "object",
+        "description": "RFC 9457 ProblemDetail response for validation and domain errors",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Problem type URI",
+            "example": "urn:problem-type:validation-error"
+          },
+          "title": {
+            "type": "string",
+            "description": "Short error summary",
+            "example": "Validation Error"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "HTTP status code",
+            "example": 400
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable error detail",
+            "example": "Request validation failed"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri",
+            "description": "Request URI that triggered the error",
+            "example": "https://api.example.com/api/books"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "UTC timestamp",
+            "example": "2026-12-23T03:20:00Z"
+          },
+          "errors": {
+            "type": "array",
+            "description": "List of field validation errors (present on 400 validation failures)",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorDetail"
+            }
+          }
+        }
+      },
+      "FieldErrorDetail": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "rejectedValue": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "BookResponse": {
+        "type": "object",
+        "description": "Book resource representation",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique book ID",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "description": "Book title",
+            "example": "Core Java Handbook"
+          },
+          "author": {
+            "type": "string",
+            "description": "Author name",
+            "example": "A. Sharma"
+          },
+          "isbn": {
+            "type": "string",
+            "description": "ISBN-10 or ISBN-13",
+            "example": "978-0132350884"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Year published",
+            "example": 2022
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Availability status",
+            "example": true
+          }
+        }
+      },
+      "PatchBookRequest": {
+        "type": "object",
+        "description": "Partial update payload; omitted/null fields remain unchanged",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Updated book title",
+            "example": "Spring Boot in Practice (2nd Ed)",
+            "maxLength": 120,
+            "minLength": 2
+          },
+          "author": {
+            "type": "string",
+            "description": "Updated author name",
+            "example": "S. Musib",
+            "maxLength": 80,
+            "minLength": 2
+          },
+          "isbn": {
+            "type": "string",
+            "description": "Updated valid ISBN-10 or ISBN-13",
+            "example": "978-0134685991"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Updated publication year",
+            "example": 2025,
+            "maximum": 2100,
+            "minimum": 1900
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Updated availability flag",
+            "example": false
+          }
+        }
+      }
+    }
+  }
+}

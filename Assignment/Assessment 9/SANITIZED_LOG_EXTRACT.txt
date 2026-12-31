@@ -1,0 +1,96 @@
+================================================================================
+ASSIGNMENT 9 - LOGGING AND MONITORING - SANITIZED LOG EXTRACT
+Generated: 2026-12-31 10:54:45 +05:30
+Application: logging-monitoring-demo (Java 21 / Spring Boot 3.4.5 / SLF4J + Logback)
+Leak Verification Scan: PASS (0 passwords, 0 tokens, 0 raw emails/phones found in full raw log)
+================================================================================
+
+PART 1: LIVE SANITIZED APPLICATION LOG OUTPUT (SLF4J + MDC corrId)
+--------------------------------------------------------------------------------
+2026-12-31T10:54:18.373+05:30 INFO  [corrId=none] [main] c.h.a.m.LoggingMonitoringApplication - Starting LoggingMonitoringApplication v1.0.0 using Java 21.0.13.1 with PID 84956 (D:\HCLTech\Assignment\Assessment 9\target\logging-monitoring-demo-1.0.0.jar started by navin in C:\Users\navin\.gemini\antigravity\brain\030fd6ae-91d7-4adc-9d07-9f34b8d0e51e\scratch)
+2026-12-31T10:54:18.391+05:30 INFO  [corrId=none] [main] c.h.a.m.LoggingMonitoringApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-31T10:54:29.380+05:30 INFO  [corrId=none] [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8089 (http)
+2026-12-31T10:54:38.605+05:30 INFO  [corrId=none] [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 3 endpoints beneath base path '/actuator'
+2026-12-31T10:54:39.592+05:30 INFO  [corrId=none] [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8089 (http) with context path '/'
+2026-12-31T10:54:39.762+05:30 INFO  [corrId=none] [main] c.h.a.m.LoggingMonitoringApplication - Started LoggingMonitoringApplication in 27.501 seconds (process running for 29.406)
+2026-12-31T10:54:40.514+05:30 INFO  [corrId=none] [main] c.h.a.m.logging.StartupLogger - Application started successfully: name=logging-monitoring-demo profiles=default port=8089 actuatorEndpoints=[health,info,metrics]
+2026-12-31T10:54:41.564+05:30 INFO  [corrId=4c7eabd3-2568-48cb-bb62-c870b91540b2] [http-nio-8089-exec-2] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed method=GET path=/actuator/health status=200 durationMs=965
+2026-12-31T10:54:42.761+05:30 INFO  [corrId=req-reg-101] [http-nio-8089-exec-1] c.h.a.m.service.AccountService - Account registered successfully username=student01 email=s***@example.com phone=***3210
+2026-12-31T10:54:42.844+05:30 INFO  [corrId=req-reg-101] [http-nio-8089-exec-1] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed method=POST path=/api/accounts/register status=201 durationMs=897
+2026-12-31T10:54:43.084+05:30 WARN  [corrId=req-dup-102] [http-nio-8089-exec-4] c.h.a.m.service.AccountService - Account registration rejected due to duplicate username=student01
+2026-12-31T10:54:43.176+05:30 WARN  [corrId=req-dup-102] [http-nio-8089-exec-4] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed with client error method=POST path=/api/accounts/register status=409 durationMs=109
+2026-12-31T10:54:43.307+05:30 WARN  [corrId=req-val-103] [http-nio-8089-exec-6] c.h.a.m.e.GlobalExceptionHandler - Validation failed path=/api/accounts/register errors=[email: Email must be valid; password: Password must be at least 8 characters; username: Username must be between 3 and 30 characters]
+2026-12-31T10:54:43.318+05:30 WARN  [corrId=req-val-103] [http-nio-8089-exec-6] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed with client error method=POST path=/api/accounts/register status=400 durationMs=54
+2026-12-31T10:54:43.452+05:30 INFO  [corrId=req-tok-104] [http-nio-8089-exec-7] c.h.a.m.service.AccountService - Issued access token username=demo-user token=[REDACTED_TOKEN] expiresInSeconds=900
+2026-12-31T10:54:43.473+05:30 INFO  [corrId=req-tok-104] [http-nio-8089-exec-7] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed method=POST path=/api/auth/token status=200 durationMs=59
+2026-12-31T10:54:43.574+05:30 WARN  [corrId=req-bad-105] [http-nio-8089-exec-8] c.h.a.m.service.AccountService - Token request failed invalid credentials for username=demo-user
+2026-12-31T10:54:43.590+05:30 WARN  [corrId=req-bad-105] [http-nio-8089-exec-8] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed with client error method=POST path=/api/auth/token status=401 durationMs=25
+2026-12-31T10:54:43.696+05:30 INFO  [corrId=req-ord-106] [http-nio-8089-exec-10] c.h.a.m.service.OrderService - Order retrieved successfully orderId=ORD-1001 status=SHIPPED
+2026-12-31T10:54:43.741+05:30 INFO  [corrId=req-ord-106] [http-nio-8089-exec-10] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed method=GET path=/api/orders/ORD-1001 status=200 durationMs=60
+2026-12-31T10:54:43.881+05:30 WARN  [corrId=bef3a214-ca9e-49cd-a0fc-ace4fb2faaf4] [http-nio-8089-exec-2] c.h.a.m.service.OrderService - Order not found orderId=ORD-9999
+2026-12-31T10:54:43.916+05:30 WARN  [corrId=bef3a214-ca9e-49cd-a0fc-ace4fb2faaf4] [http-nio-8089-exec-2] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed with client error method=GET path=/api/orders/ORD-9999 status=404 durationMs=42
+2026-12-31T10:54:44.015+05:30 ERROR [corrId=req-err-108] [http-nio-8089-exec-1] c.h.a.m.e.GlobalExceptionHandler - Downstream service failure path=/api/orders/ORD-FAIL
+com.hcl.assessment9.monitoring.exception.ExternalServiceException: Order service is temporarily unavailable
+	at com.hcl.assessment9.monitoring.service.OrderService.findOrderById(OrderService.java:43)
+	at com.hcl.assessment9.monitoring.controller.OrderController.getOrder(OrderController.java:24)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at com.hcl.assessment9.monitoring.logging.CorrelationIdFilter.doFilterInternal(CorrelationIdFilter.java:64)
+Caused by: java.net.SocketTimeoutException: Downstream order-service timed out after 2000ms
+	at com.hcl.assessment9.monitoring.service.OrderService.findOrderById(OrderService.java:42)
+        ... (remaining framework frames omitted for readability)
+2026-12-31T10:54:44.054+05:30 ERROR [corrId=req-err-108] [http-nio-8089-exec-1] c.h.a.m.logging.CorrelationIdFilter - HTTP request failed method=GET path=/api/orders/ORD-FAIL status=503 durationMs=47
+2026-12-31T10:54:44.161+05:30 INFO  [corrId=req-hlth-109] [http-nio-8089-exec-3] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed method=GET path=/actuator/health status=200 durationMs=19
+2026-12-31T10:54:44.372+05:30 WARN  [corrId=req-env-110] [http-nio-8089-exec-4] c.h.a.m.e.GlobalExceptionHandler - Resource not found path=/actuator/env
+2026-12-31T10:54:44.414+05:30 WARN  [corrId=req-env-110] [http-nio-8089-exec-4] c.h.a.m.logging.CorrelationIdFilter - HTTP request completed with client error method=GET path=/actuator/env status=404 durationMs=139
+--------------------------------------------------------------------------------
+
+PART 2: LIVE HTTP REQUESTS EXECUTED (http://localhost:8089)
+--------------------------------------------------------------------------------
+POST /api/accounts/register -> HTTP 201 | {"username":"student01","emailMasked":"s***@example.com","timestamp":"2026-12-31T05:24:42.798450500Z","status":"REGISTERED"}
+POST /api/accounts/register -> HTTP 409 | {"timestamp":"2026-12-31T05:24:43.117555200Z","status":409,"error":"Conflict","message":"Username is already registered","path":"/api/accounts/register","correlationId":"req-dup-102"}
+POST /api/accounts/register -> HTTP 400 | {"timestamp":"2026-12-31T05:24:43.311440800Z","status":400,"error":"Bad Request","message":"email: Email must be valid; password: Password must be at least 8 characters; username: Username must be between 3 and 30 characters","path":"/api/accounts/register","correlationId":"req-val-103"}
+POST /api/auth/token -> HTTP 200 | {"expiresInSeconds":900,"tokenType":"Bearer","accessToken":"test-tok-<redacted-test-token>","username":"demo-user","timestamp":"2026-12-31T05:24:43.459503700Z"}
+POST /api/auth/token -> HTTP 401 | {"timestamp":"2026-12-31T05:24:43.581070500Z","status":401,"error":"Unauthorized","message":"Invalid username or password","path":"/api/auth/token","correlationId":"req-bad-105"}
+GET /api/orders/ORD-1001 -> HTTP 200 | {"order":{"orderId":"ORD-1001","status":"SHIPPED","item":"Cloud Architecture Handbook","currency":"USD","amount":49.99},"timestamp":"2026-12-31T05:24:43.698574900Z"}
+GET /api/orders/ORD-9999 -> HTTP 404 | {"timestamp":"2026-12-31T05:24:43.910946Z","status":404,"error":"Not Found","message":"Order not found: ORD-9999","path":"/api/orders/ORD-9999","correlationId":"bef3a214-ca9e-49cd-a0fc-ace4fb2faaf4"}
+GET /api/orders/ORD-FAIL -> HTTP 503 | {"timestamp":"2026-12-31T05:24:44.047626300Z","status":503,"error":"Service Unavailable","message":"Order service is temporarily unavailable","path":"/api/orders/ORD-FAIL","correlationId":"req-err-108"}
+GET /actuator/health -> HTTP 200 | {"status":"UP","groups":["liveness","readiness"]}
+GET /actuator/env -> HTTP 404 | {"timestamp":"2026-12-31T05:24:44.407186800Z","status":404,"error":"Not Found","message":"Resource not found","path":"/actuator/env","correlationId":"req-env-110"}
+--------------------------------------------------------------------------------
+
+PART 3: LOG SANITIZATION REVIEW (BEFORE vs AFTER)
+--------------------------------------------------------------------------------
+1. Passwords:
+   BEFORE (unsafe): RegisterAccountRequest[password=SuperSecretPass@99]
+   AFTER  (safe)  : Password never logged; DTO.toString() outputs password=[REDACTED]
+
+2. Access / Bearer Tokens:
+   BEFORE (unsafe): Issued token=test-tok-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   AFTER  (safe)  : Issued access token username=demo-user token=[REDACTED_TOKEN] expiresInSeconds=900
+
+3. Email Address (Unnecessary PII):
+   BEFORE (unsafe): Registered email=student01@example.com
+   AFTER  (safe)  : Registered email=s***@example.com
+
+4. Phone Number (Unnecessary PII):
+   BEFORE (unsafe): Registered phone=+91-98765-43210
+   AFTER  (safe)  : Registered phone=***3210
+
+5. Validation Failure Input Values:
+   BEFORE (unsafe): Rejected value [short] for field [password]; [invalid-email] for [email]
+   AFTER  (safe)  : Validation failed path=/api/accounts/register errors=[email: Email must be valid; ...]
+
+6. CRLF / Log Injection in Correlation ID:
+   BEFORE (unsafe): X-Correlation-Id containing CR/LF written verbatim into logs
+   AFTER  (safe)  : Validated against ^[A-Za-z0-9._-]{1,64}$; invalid values replaced with UUID (WARN)
+
+7. Stack Traces in HTTP Responses:
+   BEFORE (unsafe): Full Java stack trace serialized to API caller
+   AFTER  (safe)  : Full stack trace logged server-side (ERROR); client receives safe JSON + correlationId
+--------------------------------------------------------------------------------
+
+PART 4: AUTOMATED MAVEN TEST SUMMARY (mvn clean package -o)
+  LogSanitizerTest:                 5/5 PASSED
+  LoggingMonitoringIntegrationTest: 6/6 PASSED
+  TOTAL:                           11/11 PASSED (0 failures, 0 errors) - BUILD SUCCESS
+================================================================================

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Student.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Student Grade &amp; Quality Lab</a> &gt; <a href="index.source.html" class="el_package">com.hcl.assessment.entity</a> &gt; <span class="el_source">Student.java</span></div><h1>Student.java</h1><pre class="source lang-java linenums">package com.hcl.assessment.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = &quot;students&quot;)
+public class Student {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = &quot;roll_number&quot;, nullable = false, unique = true, length = 30)
+    private String rollNumber;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(nullable = false)
+    private int marks;
+
+    @Column(nullable = false, length = 2)
+    private String grade;
+
+<span class="fc" id="L30">    public Student() {</span>
+<span class="fc" id="L31">    }</span>
+
+<span class="fc" id="L33">    public Student(String rollNumber, String name, int marks, String grade) {</span>
+<span class="fc" id="L34">        this.rollNumber = rollNumber;</span>
+<span class="fc" id="L35">        this.name = name;</span>
+<span class="fc" id="L36">        this.marks = marks;</span>
+<span class="fc" id="L37">        this.grade = grade;</span>
+<span class="fc" id="L38">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L41">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L45">        this.id = id;</span>
+<span class="fc" id="L46">    }</span>
+
+    public String getRollNumber() {
+<span class="fc" id="L49">        return rollNumber;</span>
+    }
+
+    public void setRollNumber(String rollNumber) {
+<span class="nc" id="L53">        this.rollNumber = rollNumber;</span>
+<span class="nc" id="L54">    }</span>
+
+    public String getName() {
+<span class="fc" id="L57">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="nc" id="L61">        this.name = name;</span>
+<span class="nc" id="L62">    }</span>
+
+    public int getMarks() {
+<span class="fc" id="L65">        return marks;</span>
+    }
+
+    public void setMarks(int marks) {
+<span class="fc" id="L69">        this.marks = marks;</span>
+<span class="fc" id="L70">    }</span>
+
+    public String getGrade() {
+<span class="fc" id="L73">        return grade;</span>
+    }
+
+    public void setGrade(String grade) {
+<span class="fc" id="L77">        this.grade = grade;</span>
+<span class="fc" id="L78">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

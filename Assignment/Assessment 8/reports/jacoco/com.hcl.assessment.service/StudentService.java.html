@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StudentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Student Grade &amp; Quality Lab</a> &gt; <a href="index.source.html" class="el_package">com.hcl.assessment.service</a> &gt; <span class="el_source">StudentService.java</span></div><h1>StudentService.java</h1><pre class="source lang-java linenums">package com.hcl.assessment.service;
+
+import com.hcl.assessment.dto.StudentDtos.CreateStudentRequest;
+import com.hcl.assessment.dto.StudentDtos.StudentResponse;
+import com.hcl.assessment.entity.Student;
+import com.hcl.assessment.exception.DuplicateRollNumberException;
+import com.hcl.assessment.exception.StudentNotFoundException;
+import com.hcl.assessment.repository.StudentRepository;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
+public class StudentService {
+
+    private final StudentRepository studentRepository;
+    private final GradeCalculator gradeCalculator;
+
+<span class="fc" id="L20">    public StudentService(StudentRepository studentRepository, GradeCalculator gradeCalculator) {</span>
+<span class="fc" id="L21">        this.studentRepository = studentRepository;</span>
+<span class="fc" id="L22">        this.gradeCalculator = gradeCalculator;</span>
+<span class="fc" id="L23">    }</span>
+
+    public List&lt;StudentResponse&gt; listStudents() {
+<span class="fc" id="L26">        return studentRepository.findAll().stream()</span>
+<span class="fc" id="L27">                .map(StudentResponse::from)</span>
+<span class="fc" id="L28">                .toList();</span>
+    }
+
+    public StudentResponse getStudentById(Long id) {
+<span class="fc" id="L32">        Student student = studentRepository.findById(id)</span>
+<span class="fc" id="L33">                .orElseThrow(() -&gt; new StudentNotFoundException(id));</span>
+<span class="fc" id="L34">        return StudentResponse.from(student);</span>
+    }
+
+    @Transactional
+    public StudentResponse registerStudent(CreateStudentRequest request) {
+<span class="fc" id="L39">        String roll = request.rollNumber().trim().toUpperCase();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        if (studentRepository.existsByRollNumber(roll)) {</span>
+<span class="fc" id="L41">            throw new DuplicateRollNumberException(roll);</span>
+        }
+<span class="fc" id="L43">        String grade = gradeCalculator.calculateGrade(request.marks());</span>
+<span class="fc" id="L44">        Student student = new Student(roll, request.name().trim(), request.marks(), grade);</span>
+<span class="fc" id="L45">        return StudentResponse.from(studentRepository.save(student));</span>
+    }
+
+    @Transactional
+    public StudentResponse updateMarks(Long id, int newMarks) {
+<span class="fc" id="L50">        Student student = studentRepository.findById(id)</span>
+<span class="pc" id="L51">                .orElseThrow(() -&gt; new StudentNotFoundException(id));</span>
+<span class="fc" id="L52">        student.setMarks(newMarks);</span>
+<span class="fc" id="L53">        student.setGrade(gradeCalculator.calculateGrade(newMarks));</span>
+<span class="fc" id="L54">        return StudentResponse.from(studentRepository.save(student));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

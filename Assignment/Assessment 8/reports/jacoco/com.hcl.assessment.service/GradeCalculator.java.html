@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GradeCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Student Grade &amp; Quality Lab</a> &gt; <a href="index.source.html" class="el_package">com.hcl.assessment.service</a> &gt; <span class="el_source">GradeCalculator.java</span></div><h1>GradeCalculator.java</h1><pre class="source lang-java linenums">package com.hcl.assessment.service;
+
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+/**
+ * Pure business logic for computing letter grades, pass status, and class averages.
+ */
+@Component
+<span class="fc" id="L10">public class GradeCalculator {</span>
+
+    public static final int PASS_MARK = 50;
+    public static final int DISTINCTION_MARK = 75;
+
+    public String calculateGrade(int marks) {
+<span class="fc" id="L16">        validateMarks(marks);</span>
+<span class="fc bfc" id="L17" title="All 2 branches covered.">        if (marks &gt;= DISTINCTION_MARK) {</span>
+<span class="fc" id="L18">            return &quot;A&quot;;</span>
+        }
+<span class="fc bfc" id="L20" title="All 2 branches covered.">        if (marks &gt;= PASS_MARK) {</span>
+<span class="fc" id="L21">            return &quot;B&quot;;</span>
+        }
+<span class="fc" id="L23">        return &quot;F&quot;;</span>
+    }
+
+    public boolean isPassing(int marks) {
+<span class="fc" id="L27">        validateMarks(marks);</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        return marks &gt;= PASS_MARK;</span>
+    }
+
+    public double calculateAverage(List&lt;Integer&gt; marksList) {
+<span class="fc bfc" id="L32" title="All 4 branches covered.">        if (marksList == null || marksList.isEmpty()) {</span>
+<span class="fc" id="L33">            throw new IllegalArgumentException(&quot;Marks list must not be null or empty&quot;);</span>
+        }
+<span class="fc" id="L35">        long sum = 0;</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        for (Integer mark : marksList) {</span>
+<span class="fc bfc" id="L37" title="All 2 branches covered.">            if (mark == null) {</span>
+<span class="fc" id="L38">                throw new IllegalArgumentException(&quot;Marks list must not contain null entries&quot;);</span>
+            }
+<span class="fc" id="L40">            validateMarks(mark);</span>
+<span class="fc" id="L41">            sum += mark;</span>
+<span class="fc" id="L42">        }</span>
+<span class="fc" id="L43">        double avg = (double) sum / marksList.size();</span>
+<span class="fc" id="L44">        return Math.round(avg * 100.0) / 100.0;</span>
+    }
+
+    private void validateMarks(int marks) {
+<span class="fc bfc" id="L48" title="All 4 branches covered.">        if (marks &lt; 0 || marks &gt; 100) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;Marks must be between 0 and 100, got: &quot; + marks);</span>
+        }
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Student Grade &amp; Quality Lab</a> &gt; <a href="index.source.html" class="el_package">com.hcl.assessment.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.hcl.assessment.exception;
+
+import java.net.URI;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+<span class="fc" id="L12">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L14">    public record FieldErrorDetail(String field, String rejectedValue, String message) {</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+<span class="fc" id="L19">        List&lt;FieldErrorDetail&gt; errors = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L20">                .map(err -&gt; {</span>
+<span class="pc bpc" id="L21" title="1 of 2 branches missed.">                    String rejected = err.getRejectedValue() != null</span>
+<span class="fc" id="L22">                            ? String.valueOf(err.getRejectedValue())</span>
+<span class="pc" id="L23">                            : null;</span>
+<span class="fc" id="L24">                    return new FieldErrorDetail(err.getField(), rejected, err.getDefaultMessage());</span>
+                })
+<span class="fc" id="L26">                .toList();</span>
+
+<span class="fc" id="L28">        ProblemDetail pd = ProblemDetail.forStatusAndDetail(</span>
+                HttpStatus.BAD_REQUEST, &quot;Validation failed&quot;);
+<span class="fc" id="L30">        pd.setTitle(&quot;Validation Error&quot;);</span>
+<span class="fc" id="L31">        pd.setType(URI.create(&quot;urn:problem-type:validation-error&quot;));</span>
+<span class="fc" id="L32">        pd.setProperty(&quot;errors&quot;, errors);</span>
+<span class="fc" id="L33">        return pd;</span>
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
+<span class="fc" id="L38">        ProblemDetail pd = ProblemDetail.forStatusAndDetail(</span>
+<span class="fc" id="L39">                HttpStatus.BAD_REQUEST, ex.getMessage());</span>
+<span class="fc" id="L40">        pd.setTitle(&quot;Invalid Argument&quot;);</span>
+<span class="fc" id="L41">        pd.setType(URI.create(&quot;urn:problem-type:invalid-argument&quot;));</span>
+<span class="fc" id="L42">        return pd;</span>
+    }
+
+    @ExceptionHandler(StudentNotFoundException.class)
+    public ProblemDetail handleNotFound(StudentNotFoundException ex) {
+<span class="fc" id="L47">        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());</span>
+<span class="fc" id="L48">        pd.setTitle(&quot;Student Not Found&quot;);</span>
+<span class="fc" id="L49">        pd.setType(URI.create(&quot;urn:problem-type:student-not-found&quot;));</span>
+<span class="fc" id="L50">        return pd;</span>
+    }
+
+    @ExceptionHandler(DuplicateRollNumberException.class)
+    public ProblemDetail handleDuplicate(DuplicateRollNumberException ex) {
+<span class="fc" id="L55">        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());</span>
+<span class="fc" id="L56">        pd.setTitle(&quot;Duplicate Roll Number&quot;);</span>
+<span class="fc" id="L57">        pd.setType(URI.create(&quot;urn:problem-type:duplicate-roll-number&quot;));</span>
+<span class="fc" id="L58">        return pd;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

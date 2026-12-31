@@ -1,0 +1,175 @@
+================================================================================
+ASSESSMENT 7 - SPRING SECURITY & JWT - TEST AND ENDPOINT EVIDENCE
+Generated: 2026-12-31 10:48:37 +05:30
+Environment: Java 21 / Spring Boot 3.4.5 / Spring Security 6 / JJWT 0.12.6
+Credentials: Test-only in-memory accounts (BCrypt-hashed)
+================================================================================
+
+PART 1: LIVE HTTP ENDPOINT VERIFICATION (http://localhost:8087)
+
+--------------------------------------------------------------------------------
+TEST: 1. Public endpoint without token (expect 200)
+REQUEST: GET /api/public/info
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"access":"PUBLIC","authenticationRequired":false,"availableEndpoints":["GET  /api/public/info        (PUBLIC)","POST /api/auth/login         (PUBLIC - obtain JWT)","GET  /api/common/profile     (AUTHENTICATED: STUDENT or ADMIN)","GET  /api/student/dashboard  (ROLE: STUDENT or ADMIN)","GET  /api/student/grades     (ROLE: STUDENT or ADMIN)","GET  /api/admin/dashboard    (ROLE: ADMIN only)","GET  /api/admin/users        (ROLE: ADMIN only)"],"timestamp":"2026-12-31T05:18:37.503074700Z","service":"Assessment 7 - Spring Security & JWT Demo API","status":"UP"}
+--------------------------------------------------------------------------------
+TEST: 2. Protected /api/common/profile without token (expect 401)
+REQUEST: GET /api/common/profile
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:37.644510200Z","status":401,"error":"Unauthorized","message":"Authentication required. Provide a valid Bearer JWT token.","path":"/api/common/profile"}
+--------------------------------------------------------------------------------
+TEST: 3. Protected /api/student/dashboard without token (expect 401)
+REQUEST: GET /api/student/dashboard
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:37.779069Z","status":401,"error":"Unauthorized","message":"Authentication required. Provide a valid Bearer JWT token.","path":"/api/student/dashboard"}
+--------------------------------------------------------------------------------
+TEST: 4. Protected /api/admin/dashboard without token (expect 401)
+REQUEST: GET /api/admin/dashboard
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:37.841733600Z","status":401,"error":"Unauthorized","message":"Authentication required. Provide a valid Bearer JWT token.","path":"/api/admin/dashboard"}
+--------------------------------------------------------------------------------
+TEST: 5. Unlisted route deny-by-default check (expect 401)
+REQUEST: GET /api/unknown/resource
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:37.923919300Z","status":401,"error":"Unauthorized","message":"Authentication required. Provide a valid Bearer JWT token.","path":"/api/unknown/resource"}
+--------------------------------------------------------------------------------
+TEST: 6. Login validation failure - empty JSON (expect 400)
+REQUEST: POST /api/auth/login
+BODY: {}
+STATUS: 400
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:38.369861100Z","status":400,"error":"Bad Request","message":"Username is required; Password is required","path":"/api/auth/login"}
+--------------------------------------------------------------------------------
+TEST: 7. Login with invalid password (expect generic 401)
+REQUEST: POST /api/auth/login
+BODY: {"username":"student","password":"***"}
+STATUS: 401
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:38.928258700Z","status":401,"error":"Unauthorized","message":"Invalid username or password","path":"/api/auth/login"}
+--------------------------------------------------------------------------------
+TEST: 8. Login with unknown user (expect identical generic 401)
+REQUEST: POST /api/auth/login
+BODY: {"username":"ghost","password":"***"}
+STATUS: 401
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:39.246859500Z","status":401,"error":"Unauthorized","message":"Invalid username or password","path":"/api/auth/login"}
+--------------------------------------------------------------------------------
+TEST: 9. Login as test STUDENT user (expect 200 + Bearer JWT)
+REQUEST: POST /api/auth/login
+BODY: {"username":"student","password":"***"}
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"tokenType":"Bearer","accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ...<redacted-test-sig>...TQ1kxAO46o","issuedAt":"2026-12-31T05:18:39.610950500Z","expiresAt":"2026-12-31T05:33:39.610950500Z","expiresInSeconds":900,"username":"student","roles":["ROLE_STUDENT"]}
+--------------------------------------------------------------------------------
+TEST: 10. STUDENT accessing /api/common/profile (expect 200)
+REQUEST: GET /api/common/profile
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46o
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:41.581628600Z","accessLevel":"AUTHENTICATED_USER","authenticated":true,"username":"student","roles":["ROLE_STUDENT"]}
+--------------------------------------------------------------------------------
+TEST: 11. STUDENT accessing /api/student/dashboard (expect 200)
+REQUEST: GET /api/student/dashboard
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46o
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"accessedBy":"student","module":"Student Portal","timestamp":"2026-12-31T05:18:41.741910100Z","activeCourses":["Spring Core & Boot","RESTful Web Services","Spring Security & JWT"],"message":"Welcome to the protected student dashboard","requiredRoles":["ROLE_STUDENT","ROLE_ADMIN"]}
+--------------------------------------------------------------------------------
+TEST: 12. STUDENT accessing /api/student/grades (expect 200)
+REQUEST: GET /api/student/grades
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46o
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"note":"Sample test data only","accessedBy":"student","timestamp":"2026-12-31T05:18:41.851571300Z","grades":[{"status":"PASS","score":94,"assessment":"Assessment 5 - SQL & Database"},{"status":"PASS","score":92,"assessment":"Assessment 6 - Spring Boot REST"},{"status":"IN_REVIEW","score":"PENDING","assessment":"Assessment 7 - Spring Security & JWT"}]}
+--------------------------------------------------------------------------------
+TEST: 13. STUDENT accessing ADMIN-only /api/admin/dashboard (expect 403)
+REQUEST: GET /api/admin/dashboard
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46o
+STATUS: 403
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:42.096410400Z","status":403,"error":"Forbidden","message":"Access denied. You do not have the required role to access this resource.","path":"/api/admin/dashboard"}
+--------------------------------------------------------------------------------
+TEST: 14. STUDENT accessing ADMIN-only /api/admin/users (expect 403)
+REQUEST: GET /api/admin/users
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46o
+STATUS: 403
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:42.339834500Z","status":403,"error":"Forbidden","message":"Access denied. You do not have the required role to access this resource.","path":"/api/admin/users"}
+--------------------------------------------------------------------------------
+TEST: 15. Login as test ADMIN user (expect 200 + Bearer JWT)
+REQUEST: POST /api/auth/login
+BODY: {"username":"admin","password":"***"}
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"tokenType":"Bearer","accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJ...<redacted-test-sig>...tsrADHtUUs","issuedAt":"2026-12-31T05:18:42.775571100Z","expiresAt":"2026-12-31T05:33:42.775571100Z","expiresInSeconds":900,"username":"admin","roles":["ROLE_ADMIN"]}
+--------------------------------------------------------------------------------
+TEST: 16. ADMIN accessing /api/common/profile (expect 200)
+REQUEST: GET /api/common/profile
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJh...<redacted-test-token>...rADHtUUs
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:43.008167500Z","accessLevel":"AUTHENTICATED_USER","authenticated":true,"username":"admin","roles":["ROLE_ADMIN"]}
+--------------------------------------------------------------------------------
+TEST: 17. ADMIN accessing /api/student/dashboard (expect 200)
+REQUEST: GET /api/student/dashboard
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJh...<redacted-test-token>...rADHtUUs
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"accessedBy":"admin","module":"Student Portal","timestamp":"2026-12-31T05:18:43.183513400Z","activeCourses":["Spring Core & Boot","RESTful Web Services","Spring Security & JWT"],"message":"Welcome to the protected student dashboard","requiredRoles":["ROLE_STUDENT","ROLE_ADMIN"]}
+--------------------------------------------------------------------------------
+TEST: 18. ADMIN accessing /api/admin/dashboard (expect 200)
+REQUEST: GET /api/admin/dashboard
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJh...<redacted-test-token>...rADHtUUs
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"requiredRole":"ROLE_ADMIN","accessedBy":"admin","module":"Administration Console","timestamp":"2026-12-31T05:18:43.364121800Z","summary":{"sessionPolicy":"STATELESS","activeRoles":["ROLE_ADMIN","ROLE_STUDENT"],"signingAlgorithm":"HS256","accessTokenTtlSeconds":900,"totalTestUsers":2},"message":"Welcome to the ADMIN-only dashboard"}
+--------------------------------------------------------------------------------
+TEST: 19. ADMIN accessing /api/admin/users (expect 200)
+REQUEST: GET /api/admin/users
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJh...<redacted-test-token>...rADHtUUs
+STATUS: 200
+HEADERS: Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"note":"Test accounts summary only (credentials excluded)","accessedBy":"admin","users":[{"username":"student","enabled":true,"roles":["ROLE_STUDENT"]},{"username":"admin","enabled":true,"roles":["ROLE_ADMIN"]}],"timestamp":"2026-12-31T05:18:43.582313900Z"}
+--------------------------------------------------------------------------------
+TEST: 20. Tampered JWT signature on /api/student/dashboard (expect 401)
+REQUEST: GET /api/student/dashboard
+HEADER: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJi...<redacted-test-token>...1kxAO46A
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:43.741480600Z","status":401,"error":"Unauthorized","message":"JWT signature validation failed","path":"/api/student/dashboard"}
+--------------------------------------------------------------------------------
+TEST: 21. Non-Bearer Basic scheme header (expect 401)
+REQUEST: GET /api/student/dashboard
+HEADER: Authorization: Basic dXNlcjpwYXNz
+STATUS: 401
+HEADERS: WWW-Authenticate=Bearer realm="hcl-assessment7-api"; Cache-Control=no-cache, no-store, max-age=0, must-revalidate; X-Frame-Options=DENY; Content-Security-Policy=default-src 'none'; frame-ancestors 'none'; Referrer-Policy=no-referrer
+RESPONSE: {"timestamp":"2026-12-31T05:18:43.871569800Z","status":401,"error":"Unauthorized","message":"Authorization header must use Bearer scheme","path":"/api/student/dashboard"}
+--------------------------------------------------------------------------------
+
+PART 2: AUTOMATED MAVEN TEST SUITE SUMMARY (mvn clean test)
+
+JwtServiceTest (7/7 PASSED):
+  [PASS] shouldGenerateAndValidateJwtWithExpectedClaims
+  [PASS] shouldRejectTamperedPayloadToken
+  [PASS] shouldRejectExpiredToken
+  [PASS] shouldRejectUnsignedAlgNoneToken
+  [PASS] shouldRejectTokenSignedWithDifferentKey
+  [PASS] shouldRejectTokenWithWrongIssuer
+  [PASS] shouldRejectWeakSecretShorterThan256Bits
+
+SecurityIntegrationTest (7/7 PASSED):
+  [PASS] publicEndpointShouldAllowAnonymousAccessAndSetSecurityHeaders
+  [PASS] protectedEndpointsShouldReturn401WithoutToken
+  [PASS] loginShouldRejectBlankFieldsWith400
+  [PASS] loginShouldReturnGeneric401ForInvalidPasswordAndUnknownUser
+  [PASS] studentRoleShouldAccessStudentAndCommonEndpointsButNotAdminEndpoints
+  [PASS] adminRoleShouldAccessAllProtectedEndpoints
+  [PASS] shouldRejectTamperedExpiredAndMalformedTokens
+
+RESULT: Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS
+================================================================================

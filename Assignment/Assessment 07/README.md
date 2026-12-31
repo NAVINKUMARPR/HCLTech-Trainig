@@ -56,7 +56,7 @@ The JWT signing key is loaded from `${JWT_SECRET:...}` (a 256-bit+ Base64 test-o
 ## 6. Project Structure
 
 ```text
-Assignment/Assessment 7/
+Assignment/Assessment 07/
 ├── pom.xml
 ├── README.md
 ├── SECURITY_FLOW_DIAGRAM.md

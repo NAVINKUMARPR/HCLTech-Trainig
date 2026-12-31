@@ -25,7 +25,7 @@
 ## 4. Submission Artifacts
 
 ```text
-Assignment/Assessment 5/
+Assignment/Assessment 05/
 ├── assignment5_sql_database.sql   # Complete SQL script (DDL, inserts, queries, transactions)
 ├── SCHEMA_DIAGRAM.md              # Mermaid ER diagram, ASCII schema diagram, and constraints
 ├── QUERY_OUTPUTS.txt              # Captured execution outputs from H2 (test_college_db)
@@ -132,12 +132,12 @@ Full tabular output for every statement is recorded in [QUERY_OUTPUTS.txt](QUERY
 
 ### Using H2 Shell (tested on H2 2.3.232)
 ```powershell
-$sql = Get-Content -Raw "Assignment/Assessment 5/assignment5_sql_database.sql"
+$sql = Get-Content -Raw "Assignment/Assessment 05/assignment5_sql_database.sql"
 java -cp "$env:USERPROFILE\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar" `
   org.h2.tools.Shell -url "jdbc:h2:mem:test_college_db;MODE=MySQL" -user sa -sql $sql
 ```
 
 ### Using MySQL 8.0
 ```powershell
-mysql -u root -p < "Assignment/Assessment 5/assignment5_sql_database.sql"
+mysql -u root -p < "Assignment/Assessment 05/assignment5_sql_database.sql"
 ```

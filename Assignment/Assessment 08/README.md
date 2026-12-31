@@ -14,7 +14,7 @@ Implements and tests a **Student Grade & Record Service** (`Spring Boot 3.4.5`, 
 ## 📁 Project & Submission Structure
 
 ```text
-Assignment/Assessment 8/
+Assignment/Assessment 08/
 ├── pom.xml
 ├── README.md
 ├── DEFECT_AND_QUALITY_SUMMARY.md          # Coverage analysis + severity-classified findings
@@ -49,7 +49,7 @@ Assignment/Assessment 8/
 ## 🛠️ How to Run Tests, Coverage & Quality Scan
 
 ```powershell
-cd "D:\HCLTech\Assignment\Assessment 8"
+cd "D:\HCLTech\Assignment\Assessment 08"
 mvn clean test checkstyle:checkstyle
 ```
 

@@ -10,7 +10,7 @@
 ## 📁 Submission Deliverables
 
 ```text
-Assignment/Assessment 2/
+Assignment/Assessment 02/
 ├── pom.xml
 ├── README.md
 ├── EXPLANATION.md          # One-page explanation of functional interfaces & stream operations
@@ -28,7 +28,7 @@ Assignment/Assessment 2/
 
 ## 🛠️ Build & Run
 
-From `Assignment/Assessment 2`:
+From `Assignment/Assessment 02`:
 
 ```powershell
 mvn clean compile exec:java

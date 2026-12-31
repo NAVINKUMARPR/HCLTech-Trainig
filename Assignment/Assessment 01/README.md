@@ -12,7 +12,7 @@
 ## 📁 Project Structure
 
 ```text
-Assignment/Assessment 1/
+Assignment/Assessment 01/
 ├── pom.xml
 ├── README.md
 └── src/main/java/com/hcl/assessment1/
@@ -34,7 +34,7 @@ Assignment/Assessment 1/
 
 ## 🛠️ Build & Run
 
-From `Assignment/Assessment 1`:
+From `Assignment/Assessment 01`:
 
 ```powershell
 mvn clean compile exec:java

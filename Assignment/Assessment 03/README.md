@@ -12,7 +12,7 @@
 ## Submission Deliverables
 
 ```text
-Assignment/Assessment 3/
+Assignment/Assessment 03/
 ├── README.md                       # Assessment 3 overview and verification guide
 ├── MERGE_CONFLICT_RESOLUTION.md    # Step-by-step conflict trigger & resolution log
 ├── TERMINAL_OUTPUT.txt             # Captured Git and Maven CLI output
@@ -55,7 +55,7 @@ Assignment/Assessment 3/
 
 ## Build, Run & Optional GitHub Remote Push
 
-Run the application from `Assignment/Assessment 3/student-record-app`:
+Run the application from `Assignment/Assessment 03/student-record-app`:
 ```powershell
 mvn clean compile exec:java -q
 ```

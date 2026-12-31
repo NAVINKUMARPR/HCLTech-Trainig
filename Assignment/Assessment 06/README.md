@@ -75,7 +75,7 @@ Cross-cutting:
 ## 5. Project Structure
 
 ```text
-Assignment/Assessment 6/
+Assignment/Assessment 06/
 ├── pom.xml
 ├── README.md
 ├── API_DOCUMENTATION.md

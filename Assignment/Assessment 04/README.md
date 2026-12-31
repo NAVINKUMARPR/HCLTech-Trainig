@@ -32,7 +32,7 @@ Build a Java application using Maven's standard directory layout, integrate an e
 ## 5. Implementation
 
 ```text
-Assignment/Assessment 4/
+Assignment/Assessment 04/
 ├── pom.xml                                                 # Maven coordinates, plugins, and dependencies
 ├── README.md                                               # Structured submission overview
 ├── DEBUGGING_REPORT.md                                     # Breakpoint inspection & stack trace report
